@@ -1,11 +1,17 @@
-# Editorial Minimal — design system
+# TORRAYZ / Editorial 3D
 
-**Design reference**: `design/editorial-minimal-reference.png` is an AI-assisted concept visual and is **not** a screenshot of the actual site. Any face inside the reference is fictional; the web implementation uses the GitHub avatar of `Torrayz` directly.
+Full-stack and AI application portfolio for clients, recruiters and collaborators. Energy 3 / Rhythm 2 / Motion 2.
 
-Palette: charcoal `#191c20`, warm ivory `#f5f3ee`, muted slate `#91a8c0`, gray rule `#d6d5d0`. Typography uses the editorial Fraunces family paired with DM Sans for interface text. The fallback is Georgia/Arial.
+- Midnight `#0a0e18` keeps the portrait and project gallery on one continuous background. A curved band of light follows the portrait orbit. On phones its position follows the portrait instead of crossing the intro copy.
+- Copper `#ff895d` connects the brand mark, italic headlines, primary action and reading progress. Pearl `#f9f8f5` with blue `#304f9b` headings separates the longer technical and reference sections from the gallery.
+- Fraunces keeps the original editorial voice and italic emphasis. DM Sans separates navigation and body copy from display text. Both families are served locally with Georgia and Arial fallbacks.
+- The intro and portrait share a spread. A separate strip groups the professional details, leaving the main action unobstructed. At tablet widths the strip uses two rows; at phone widths the portrait follows the actions. The down arrow jumps to work; diagonal arrows point to destinations.
+- The three keycaps depict code, braces and a shell prompt. Their shadows and the orbit passing around the portrait separate depth planes. Pointer movement tilts these layers using CSS perspective. Touch keeps a fixed composition. Reduced motion also disables the entrance, tilt and scroll transforms.
+- The three headline lines spell out the same role as the GitHub profile. Balanced wrapping keeps the introduction clear of the bright arc behind the portrait.
+- The OpenCode integration leads the gallery as a text link. Its case study follows a request from the coding agent through the proxy to the provider. The flow reads top to bottom on narrower screens.
+- STRYDE gets the full width to fit the product photo, project scope and case study link. Its studio shadow separates the shoe from the lettering. The layout stacks below 801px to keep the feature list readable.
+- The NewsHub and IDX covers sit side by side. Hover or keyboard focus straightens the screenshots for a closer look. The detail pages use a flat view and descriptive alternative text. The dashboard is a static capture.
+- The skills index echoes the keyboard keys in the portrait. It sits next to the capabilities on wide screens and moves below them when the names need room. The GitHub archive uses flat, denser rows for scanning.
+- A scroll-linked line traces the order of the process steps. It stays static with reduced motion or when scroll-linked animations are unsupported. The compact credentials section shows a single status while there are no published records.
 
-Motion: Motion for React on hero text, navigation, project cards, and section reveal; GSAP ScrollTrigger on one oversized typography band. All transforms are CSS compositor-friendly. `prefers-reduced-motion` disables motion-intensive transitions.
-
-Responsive: desktop 3-column hero (intro/portrait/bio) becomes intro+portrait on medium screens and a stacked hero on mobile. Project cards are 3-across desktop, 1-column mobile. Contact and credentials use readable field layouts.
-
-Art-directed project covers are generated using CSS, not copied screenshots of external websites. Keep user identities, certificates and performance metrics tied to verified records.
+Keep user identities, certificates and performance metrics tied to verified records.

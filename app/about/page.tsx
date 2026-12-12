@@ -1,3 +1,75 @@
-import type{Metadata}from'next';import Link from'next/link';import{ArrowUpRight,MapPin,BriefcaseBusiness,GraduationCap}from'lucide-react';import{Navbar}from'@/components/Navbar';import{Footer}from'@/components/Footer';import{Avatar}from'@/components/Avatar';import{Reveal}from'@/components/Reveal';import{profile}from'@/content/profile';
-export const metadata:Metadata={title:'About Tri Puji Antoro'};
-export default function About(){return <><Navbar/><main className="inner-page"><section className="container inner-hero"><span className="overline">ABOUT / PERSON BEHIND THE WORK</span><h1>Technology with <em>intention.</em></h1><p>Saya {profile.name}, dikenal sebagai {profile.nickname}. Fokus saya adalah mengubah kebutuhan nyata menjadi aplikasi dan sistem digital yang dapat dijalankan, diuji, dan dikembangkan.</p></section><section className="container about-profile"><Reveal><Avatar/></Reveal><Reveal className="about-profile-copy"><span className="overline">TRI PUJI ANTORO / TORRAYZ</span><h2>Building through<br/><em>different disciplines.</em></h2><p>Saya mengerjakan pengembangan end-to-end: merancang skema database, membangun logika API, menghubungkan frontend dan backend, hingga deployment serta pengelolaan lingkungan Linux.</p><p>Di {profile.company}, saya berperan sebagai {profile.companyRole}. Perusahaan bergerak pada penyediaan kebutuhan kantor dan perangkat IT, katering, serta pengembangan web/aplikasi.</p><p>Saya juga sedang menempuh {profile.education}. Di luar pekerjaan, saya mengembangkan proyek pembelajaran, eksperimen antarmuka, serta implementasi machine learning terapan.</p><div className="about-meta"><span><MapPin size={16}/>{profile.location}</span><span><GraduationCap size={16}/>Universitas Pamulang</span><span><BriefcaseBusiness size={16}/>Co-Founder & Tech Lead</span></div><Link href="/contact" className="btn btn-dark">Start a conversation <ArrowUpRight size={18}/></Link></Reveal></section><section className="container about-principles"><Reveal><span className="overline">WHAT GUIDES THE WORK</span><h2>Three practical principles.</h2></Reveal><div className="principles-grid">{[{n:'01',t:'Design the system',d:'Mulai dengan kebutuhan, model data, dan alur pengguna yang jelas.'},{n:'02',t:'Build with evidence',d:'Validasi melalui kode, pengujian, dan batasan implementasi yang terlihat.'},{n:'03',t:'Refine the experience',d:'Pastikan antarmuka cepat, mudah dipahami, dan konsisten di semua ukuran layar.'}].map(x=><Reveal key={x.n}><article><span>{x.n}</span><h3>{x.t}</h3><p>{x.d}</p></article></Reveal>)}</div></section></main><Footer/></>}
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { ArrowUpRight, MapPin, BriefcaseBusiness, GraduationCap } from 'lucide-react';
+import { Navbar } from '@/components/Navbar';
+import { Footer } from '@/components/Footer';
+import { Avatar } from '@/components/Avatar';
+import { Reveal } from '@/components/Reveal';
+import { profile } from '@/content/profile';
+
+export const metadata: Metadata = { title: `About ${profile.name}` };
+
+const principles = [
+  { n: '01', title: 'Tentukan batas AI', detail: 'Pilih tugas yang cocok untuk model bahasa. Untuk hak akses dan validasi data, gunakan aturan di backend.' },
+  { n: '02', title: 'Periksa hasilnya', detail: 'Uji dengan contoh yang hasilnya sudah diketahui, termasuk saat data tidak lengkap atau API gagal merespons.' },
+  { n: '03', title: 'Beri pengguna kendali', detail: 'Tunjukkan kapan aplikasi masih menunggu jawaban dan apa yang bisa dilakukan jika proses terhenti.' },
+];
+
+export default function About() {
+  return (
+    <>
+      <Navbar />
+      <main className="inner-page">
+        <section className="container inner-hero">
+          <span className="overline">About / {profile.nickname}</span>
+          <h1>Tri Puji <em>Antoro.</em></h1>
+          <p>
+            Saya {profile.nickname}, <span lang="en">{profile.role}</span> di Tangerang.
+            Saya membuat aplikasi web dan alat bantu untuk developer yang bekerja dengan agen AI.
+          </p>
+        </section>
+        <section className="container about-profile">
+          <Reveal><Avatar /></Reveal>
+          <Reveal className="about-profile-copy">
+            <span className="overline">Cara saya bekerja</span>
+            <h2>Coding dengan <em>AI.</em></h2>
+            <p>
+              Saya sering memakai agen AI untuk mencoba ide langsung lewat kode.
+              Setelah prototipenya jalan, saya periksa lagi cara aplikasi menyimpan data,
+              menangani kesalahan, dan membatasi akses pengguna.
+            </p>
+            <p>
+              Saya juga membuat alat untuk agen yang saya pakai. Salah satunya adalah proxy lokal
+              yang menghubungkan OpenCode ke AgentRouter. Tantangannya ada di riwayat percakapan:
+              gambar dan hasil pemanggilan alat harus tetap terbaca saat format pesan berubah.
+            </p>
+            <p>
+              Di {profile.company}, saya berperan sebagai {profile.companyRole}.
+              Saya juga sedang menempuh {profile.education} dan mempelajari penerapan machine learning.
+            </p>
+            <div className="about-meta">
+              <span><MapPin size={16} aria-hidden />{profile.location}</span>
+              <span><GraduationCap size={16} aria-hidden />Universitas Pamulang</span>
+              <span><BriefcaseBusiness size={16} aria-hidden />{profile.companyRole}</span>
+            </div>
+            <Link href="/contact" className="btn btn-dark">Diskusikan proyek <ArrowUpRight size={18} aria-hidden /></Link>
+          </Reveal>
+        </section>
+        <section className="container about-principles">
+          <Reveal>
+            <span className="overline">Prinsip kerja</span>
+            <h2>Merancang fitur AI.</h2>
+          </Reveal>
+          <div className="principles-grid">
+            {principles.map(({ n, title, detail }) => (
+              <Reveal key={n}>
+                <article><span>{n}</span><h3>{title}</h3><p>{detail}</p></article>
+              </Reveal>
+            ))}
+          </div>
+        </section>
+      </main>
+      <Footer />
+    </>
+  );
+}

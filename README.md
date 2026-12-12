@@ -1,6 +1,6 @@
-# PortoTorray — TORRAYZ / Editorial Minimal
+# PortoTorray / TORRAYZ
 
-Professional developer portfolio for **Tri Puji Antoro (Torrayz)**. Designed to follow the approved Editorial Minimal direction: dark charcoal hero, warm ivory sections, refined serif typography, muted slate accents, understated motion, real GitHub avatar, and readable project studies.
+Portfolio of **Tri Puji Antoro (Torrayz)**, Full-Stack & AI Application Engineer. A monochrome portrait and rendered keycaps open a midnight-blue gallery with copper highlights. Longer case studies use a light background. See [Design system](docs/DESIGN_SYSTEM.md).
 
 ## Stack
 Next.js 16 App Router, React 19, TypeScript, Motion for React, GSAP ScrollTrigger, custom CSS, Supabase PostgreSQL/Auth/Storage, GitHub public REST API.
@@ -25,12 +25,13 @@ Owner dashboard: `/admin` (no registration button), login with a Supabase accoun
 Contact sends messages to `/api/contact`, which validates payload, origin, honeypot and elapsed time; the database also applies per-email rate limits. There is no automatic mail notification.
 
 ## GitHub
-`/api/github` returns up to 100 public repositories owned by `Torrayz` via GitHub's unauthenticated API. Private repos are not included. Project identity covers are artistic CSS illustrations, **not verified real screenshots**.
+`/api/github` returns up to 100 public repositories owned by `Torrayz` via GitHub's unauthenticated API. Private repos are not included.
 
 ## Deployment
 New standalone Vercel project, root directory `/`. Existing `Torrayz/pemprogtugastri` repo and `torrayz-studio.vercel.app` are untouched. Dedicated source repository: `Torrayz/PortoTorray` (branch `main`). This was created by the user. The existing `torrayz-editorial.vercel.app` project may be linked to this repository without modifying any prior portfolio repository.
 
 ## Content & accuracy
+- The portfolio role matches the [GitHub profile](https://github.com/Torrayz). The OpenCode + AgentRouter case study describes the [local proxy](https://github.com/Torrayz/opencode-agentrouter/blob/HEAD/proxy.mjs) and follows the project's [verification notes](https://github.com/Torrayz/opencode-agentrouter/blob/HEAD/VERIFICATION.md) for pending Windows checks.
 - GitHub avatar URL uses the real user avatar rather than a synthetic portrait.
 - Education, location and professional role are user-supplied; degree/tenure/cert dates are not invented.
 - TOEFL/BNSP/programming are **categories only** until the owner uploads and publishes evidence.
@@ -38,4 +39,6 @@ New standalone Vercel project, root directory `/`. Existing `Torrayz/pemprogtuga
 - Architectural Luxury is intentionally NOT part of this implementation; it is reserved for a separate repo.
 
 ## Visual assets
-Skills & Tools uses locally served original-colour SVG Devicon brand marks in `public/skill-logos/` (Devicon project; trademarks belong to their owners). The hero uses the actual Torrayz GitHub avatar, presented with editorial grayscale, cropping and framing; it does not synthesize a new face. For a high-resolution professional portrait, provide an original photo and replace the avatar URL with a properly authorized asset.
+Skills & Tools uses locally served original-colour SVG Devicon brand marks in `public/skill-logos/` (Devicon project; trademarks belong to their owners). About loads the current GitHub avatar. The homepage uses a manually masked copy of that photo in `public/torrayz.webp`. To update the homepage portrait, replace it with a transparent 2:3 crop. Local font licenses are in `public/fonts/`.
+
+Selected project covers are local WebP files. `stryde.webp` uses the [catalog product photo](https://github.com/Torrayz/tokosepatu/blob/HEAD/public/products/sneaker-runner-pro.png) with the background removed. `newshub.webp` is a crop of the [NewsHub homepage](https://newshub-torray.vercel.app/). `idx-screener.webp` is a crop of the [dashboard screenshot](https://github.com/Torrayz/screnidx/blob/HEAD/screenshots/dashboard.png), not a live market feed.

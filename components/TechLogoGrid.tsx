@@ -30,7 +30,6 @@ export function TechLogoGrid(){
     >
       <span className="skills-brand-icon"><Image src={`/skill-logos/${tech.file}.svg`} alt="" aria-hidden="true" width={47} height={47}/></span>
       <span className="skills-brand-name">{tech.name}</span>
-      <span className="skills-brand-kind">{tech.group}</span>
     </div>)}
   </div>;
 }

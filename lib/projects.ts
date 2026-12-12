@@ -1,4 +1,4 @@
-export type ProjectCategory = "Commerce" | "Editorial" | "Platform" | "Creative" | "Data" | "Productivity";
+export type ProjectCategory = "Commerce" | "Editorial" | "Platform" | "Creative" | "Data" | "Productivity" | "AI Integration";
 
 export type Project = {
   slug: string;
@@ -111,6 +111,31 @@ export const idxScreener: Project = {
   highlights:['Antarmuka screening responsif','Pemisahan frontend dan backend API','Filter eksplorasi data','Fokus pada keterbacaan data'],
   nextSteps:['Validasi sumber dan ketepatan data','Pengujian performa dan caching','Audit reliabilitas API']
 };
-projects.push(idxScreener);
+export const agentRouter: Project = {
+  slug: 'opencode-agentrouter',
+  name: 'OpenCode + AgentRouter',
+  kicker: 'LLM INTEGRATION',
+  headline: 'Bagaimana cara menghubungkan OpenCode ke AgentRouter tanpa kehilangan konteks percakapan?',
+  summary: 'Saya membuat proxy lokal agar pengguna OpenCode bisa membaca jawaban model AI tanpa menunggu seluruh respons selesai.',
+  category: 'AI Integration',
+  year: '2026',
+  stack: ['Node.js', 'Responses API', 'PowerShell'],
+  repo: 'https://github.com/Torrayz/opencode-agentrouter',
+  tint: 'cyan',
+  number: '08',
+  objective: 'Saat memakai agen coding, satu percakapan bisa memuat teks, gambar, dan hasil pemanggilan alat. Tantangannya adalah menyesuaikan format pesan untuk API model tanpa kehilangan konteks tersebut.',
+  contribution: 'Saya membuat proxy Node.js yang menyusun teks percakapan menjadi transkrip. Gambar dan hasil pemanggilan alat tetap dikirim terpisah. Proxy meneruskan balasan ke OpenCode begitu tiap bagian diterima.',
+  highlights: [
+    'Skrip PowerShell untuk konfigurasi dan startup saat login Windows',
+    'Pemeriksaan koneksi lokal tanpa mengirim permintaan ke model',
+    'Pengujian streaming, penolakan akses, dan kegagalan koneksi dengan server simulasi',
+  ],
+  nextSteps: [
+    'Uji startup setelah keluar dan masuk kembali ke Windows',
+    'Periksa pemanggilan alat dalam sesi OpenCode di Windows',
+    'Uji pemulihan layanan jika proses proxy berhenti',
+  ],
+};
+projects.push(idxScreener, agentRouter);
 export const selectedProjects = [projects[0], projects[2], idxScreener];
 export function getProject(slug:string){return projects.find(p=>p.slug===slug)};

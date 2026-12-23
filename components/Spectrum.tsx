@@ -21,7 +21,7 @@ const lineAt = ({ clientX, currentTarget }: { clientX: number; currentTarget: HT
 export function Spectrum({ uses }: { uses: Record<string, Use[]> }) {
   const [near, setNear] = useState<string | null>(null), [kept, setKept] = useState<string | null>(null), start = useRef(0);
   const active = near ?? kept;
-  const keep = (name: string) => setKept(name === kept ? null : name), release = () => { if (kept) setNear(null); };
+  const keep = (name: string) => { setNear(null); setKept(name === kept ? null : name); }, release = () => { if (kept) setNear(null); };
   const chosen = lines.find((l) => l.name === active), shown = chosen ? uses[chosen.name] ?? [] : [];
 
   return (

@@ -4,7 +4,7 @@ The home page has one idea: a single application in 3D that comes apart into fou
 
 - **The object.** `lib/stack-scene.ts` builds it in code with three.js, so there is no model file to download. `POSES` holds the layer heights, camera and rotation for each stage; `StackCanvas` maps the scroll position to a stage and tints the page.
 - **Text for the layers.** Edit `expertise` in `content/profile.ts`. The order is top to bottom: interface, AI, data, server.
-- **Colour.** Ink `#18233d`, paper `#f7f9fc`, mist `#e1e7f1`, and the object's own cobalt, coral, teal and yellow. Buttons use ink. Projects keep their own `field` colour from `looks`.
+- **Colour.** Three dark themes (`malam`, `hutan`, `anggur`) and one light (`terang`), chosen from the nav and remembered in the browser. Page colours are in `app/globals.css`; tints and lights for the 3D story are in `lib/themes.ts` under the same ids. Change `DEFAULT_THEME` there to pick what new visitors see. `?tema=hutan` opens a page in a given theme. Projects keep their own `field` colour from `looks`.
 - **Type.** Funnel Display for headings, Funnel Sans for text, both through `next/font`.
 - **Motion.** Movement follows scrolling or the pointer. The only automatic entrance is the hero: the layers land, the headline rises. Lenis eases wheel scrolling; touch scrolling stays native.
 - **Reduced motion and fallback.** With reduced motion the object changes pose without easing or idle movement. If WebGL is missing, `public/stack.webp` is shown instead.

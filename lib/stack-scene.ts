@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import type { Theme } from './themes';
 
 /**
  * One application, drawn as four physical layers: interface, AI, data, server.
@@ -53,6 +54,9 @@ export class StackScene {
   private mats = new Map<string, THREE.MeshPhysicalMaterial>();
   private stage = 0; private goal = 0;
   private pointer = { x: 0, y: 0, tx: 0, ty: 0 };
+  private key = new THREE.DirectionalLight(0xfff4e4, 2.7);
+  private rims = [new THREE.DirectionalLight(0xffffff, 0), new THREE.DirectionalLight(0xffffff, 0)];
+  private glow = 1;
   private born = -1; private last = 0; private clock = 0; private raf = 0; private running = false;
   private size = { w: 1, h: 1 };
   private fit = 1;
@@ -68,13 +72,14 @@ export class StackScene {
     this.scene.environment = pmrem.fromScene(room, 0.03).texture;
     this.scene.environmentIntensity = 0.62;
     pmrem.dispose();
-    const key = new THREE.DirectionalLight(0xfff4e4, 2.7);
+    const key = this.key;
     key.position.set(-5, 11, 7);
     key.castShadow = true;
     key.shadow.mapSize.setScalar(window.innerWidth < 900 ? 1024 : 2048);
     key.shadow.radius = 5; key.shadow.normalBias = 0.03;
     Object.assign(key.shadow.camera, { left: -5, right: 5, top: 7, bottom: -7, near: 1, far: 30 });
-    this.scene.add(key, this.rig);
+    this.rims[0].position.set(7, 3, -8); this.rims[1].position.set(-8, 1.5, -5);
+    this.scene.add(key, ...this.rims, this.rig);
     this.buildInterface(); this.buildModel(); this.buildData(); this.buildServer(); this.buildPosts();
     this.floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ opacity: 0.16, color: 0x1a2a55 }));
     this.floor.rotation.x = -Math.PI / 2; this.floor.receiveShadow = true;
@@ -180,7 +185,21 @@ export class StackScene {
       }));
     }
     const ball = new THREE.SphereGeometry(0.1, 28, 20);
-    [C.coral, C.sun, C.cobalt, C.teal].forEach((c) => this.packets.push(this.add(this.rig, ball, this.mat(c))));
+    [C.coral, C.sun, C.cobalt, C.teal].forEach((c) => this.packets.push(this.add(this.rig, ball, this.mat(c, { roughness: 0.41 }))));
+  }
+
+  /** Dark themes dim the room, light the edges from behind and lift the ink parts off the background. */
+  setTheme({ dark, rim }: Theme) {
+    this.scene.environmentIntensity = dark ? 0.42 : 0.62;
+    this.key.intensity = dark ? 2.5 : 2.7;
+    this.rims.forEach((l, i) => { l.color.set(rim); l.intensity = dark ? [3.4, 2][i] : 0; });
+    this.glow = dark ? 2.4 : 1;
+    const lift: Record<number, number> = { [C.ink]: 0x2f4070, [C.steel]: 0x53658f };
+    this.mats.forEach((m, key) => { const base = parseInt(key, 10); if (lift[base]) m.color.set(dark ? lift[base] : base); });
+    this.packets.forEach((m) => { const p = m.material as THREE.MeshPhysicalMaterial; p.emissive.copy(p.color); p.emissiveIntensity = dark ? 0.7 : 0; });
+    const shade = this.floor.material as THREE.ShadowMaterial;
+    shade.color.set(dark ? 0x000000 : 0x1a2a55); shade.opacity = dark ? 0.38 : 0.16;
+    if (!this.running) this.draw(0);
   }
 
   resize(w: number, h: number) {
@@ -253,7 +272,7 @@ export class StackScene {
 
     this.discs.forEach((m) => { const { base, k, i: n } = m.userData; m.position.y = base + n * near(3) * (0.13 + Math.sin(t * 1.1 + k * 1.3) * 0.07); });
     this.blades.forEach((g, k) => { g.position.z = near(4) * (k === 3 ? 0.62 : k === 1 ? 0.3 : 0) * (0.85 + Math.sin(t * 0.8 + k) * 0.15); });
-    this.lamps.forEach((m, k) => { m.emissiveIntensity = this.still ? 1.6 : 0.5 + 1.8 * Math.pow(0.5 + 0.5 * Math.sin(t * (1.1 + (k % 5) * 0.3) + k * 1.7), 2); });
+    this.lamps.forEach((m, k) => { m.emissiveIntensity = this.still ? 1.6 : (0.5 + 1.8 * Math.pow(0.5 + 0.5 * Math.sin(t * (1.1 + (k % 5) * 0.3) + k * 1.7), 2)) * this.glow; });
 
     const narrow = this.size.w < 900;
     const dist = lerp(a.dist, b.dist, f) * this.fit * (narrow ? 1 + near(1) * 0.3 + near(2) * 0.16 : 1), pitch = lerp(a.pitch, b.pitch, f) + p.y * 0.08, target = lerp(a.target, b.target, f);

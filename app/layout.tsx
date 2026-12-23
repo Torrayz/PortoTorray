@@ -2,6 +2,7 @@ import type {Metadata,Viewport} from 'next';
 import { Funnel_Display, Funnel_Sans } from 'next/font/google';
 import { profile } from '@/content/profile';
 import { SmoothScroll } from '@/components/SmoothScroll';
+import { DEFAULT_THEME, themeScript } from '@/lib/themes';
 import './globals.css';
 const display = Funnel_Display({ subsets: ['latin'], variable: '--display' });
 const sans = Funnel_Sans({ subsets: ['latin'], variable: '--sans' });
@@ -17,5 +18,5 @@ export const metadata:Metadata={
  icons:{icon:'/favicon.svg'},
  robots:{index:true,follow:true}
 };
-export const viewport:Viewport={width:'device-width',initialScale:1,themeColor:'#e1e7f1'};
-export default function RootLayout({children}:{children:React.ReactNode}){return <html lang="id" className={`${display.variable} ${sans.variable}`}><body><SmoothScroll />{children}</body></html>}
+export const viewport:Viewport={width:'device-width',initialScale:1,themeColor:'#101830'};
+export default function RootLayout({children}:{children:React.ReactNode}){return <html lang="id" data-theme={DEFAULT_THEME} suppressHydrationWarning className={`${display.variable} ${sans.variable}`}><body><script dangerouslySetInnerHTML={{__html:themeScript}} /><SmoothScroll />{children}</body></html>}

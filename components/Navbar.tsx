@@ -5,8 +5,8 @@ import { usePathname } from 'next/navigation';
 import { Brand } from './Brand';
 
 const links = [
-  { label: 'Proyek', href: '/projects' },
   { label: 'Tentang', href: '/about' },
+  { label: 'Proyek', href: '/projects' },
   { label: 'Kontak', href: '/contact' },
 ];
 

@@ -1,9 +1,9 @@
 # PortoTorray / TORRAYZ
 
-Portfolio of **Tri Puji Antoro (Torrayz)**, Full-Stack & AI Application Engineer. A neutral, studio-like site where colour only comes from the projects themselves. See [Design system](docs/DESIGN_SYSTEM.md).
+Portfolio of **Tri Puji Antoro (Torrayz)**, Full-Stack & AI Application Engineer. The home page shows one application in 3D that comes apart into the four layers he works on. See [Design system](docs/DESIGN_SYSTEM.md).
 
 ## Stack
-Next.js 16 App Router, React 19, TypeScript, plain CSS (no animation library), Supabase PostgreSQL/Auth/Storage, GitHub public REST API.
+Next.js 16 App Router, React 19, TypeScript, plain CSS, three.js for the 3D object, Lenis for eased scrolling, Supabase PostgreSQL/Auth/Storage, GitHub public REST API.
 
 ## Local
 Requires Node 22.
@@ -39,7 +39,7 @@ New standalone Vercel project, root directory `/`. Existing `Torrayz/pemprogtuga
 - Architectural Luxury is intentionally NOT part of this implementation; it is reserved for a separate repo.
 
 ## Visual assets
-Skills use locally served original-colour SVG Devicon brand marks in `public/skill-logos/` (Devicon project; trademarks belong to their owners). The font licence is in `public/fonts/`.
+Skills use locally served original-colour SVG Devicon brand marks in `public/skill-logos/` (Devicon project; trademarks belong to their owners).
 
 `public/portrait.webp` is a black-and-white cut-out of the owner's GitHub photo. To replace it, use a transparent 2:3 image, ideally 1200 x 1800 or larger.
 

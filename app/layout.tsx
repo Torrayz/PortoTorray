@@ -1,8 +1,10 @@
 import type {Metadata,Viewport} from 'next';
-import localFont from 'next/font/local';
+import { Funnel_Display, Funnel_Sans } from 'next/font/google';
 import { profile } from '@/content/profile';
+import { SmoothScroll } from '@/components/SmoothScroll';
 import './globals.css';
-const archivo = localFont({ src: '../public/fonts/archivo.woff2', weight: '100 900', declarations: [{ prop: 'font-stretch', value: '62% 125%' }], variable: '--archivo', fallback: ['Arial', 'sans-serif'] });
+const display = Funnel_Display({ subsets: ['latin'], variable: '--display' });
+const sans = Funnel_Sans({ subsets: ['latin'], variable: '--sans' });
 const root='https://torrayz-editorial.vercel.app';
 const title = `${profile.name} (${profile.nickname}) | ${profile.role}`;
 export const metadata:Metadata={
@@ -15,5 +17,5 @@ export const metadata:Metadata={
  icons:{icon:'/favicon.svg'},
  robots:{index:true,follow:true}
 };
-export const viewport:Viewport={width:'device-width',initialScale:1,themeColor:'#b9bcbc'};
-export default function RootLayout({children}:{children:React.ReactNode}){return <html lang="id" className={archivo.variable}><body>{children}</body></html>}
+export const viewport:Viewport={width:'device-width',initialScale:1,themeColor:'#e1e7f1'};
+export default function RootLayout({children}:{children:React.ReactNode}){return <html lang="id" className={`${display.variable} ${sans.variable}`}><body><SmoothScroll />{children}</body></html>}

@@ -1,19 +1,11 @@
 import Link from 'next/link';
 import { Navbar } from '@/components/Navbar';
 import { Hero } from '@/components/Hero';
-import { ProjectPanel } from '@/components/ProjectPanel';
-import { TechLogoGrid } from '@/components/TechLogoGrid';
+import { Parallax } from '@/components/Parallax';
+import { ProjectIndex } from '@/components/ProjectIndex';
 import { Footer } from '@/components/Footer';
 import { profile } from '@/content/profile';
-import { getProject, type Project } from '@/lib/projects';
-
-const featured: { slug: string; wide?: boolean }[] = [
-  { slug: 'stryde', wide: true },
-  { slug: 'newshub' },
-  { slug: 'madura-store' },
-  { slug: 'opencode-agentrouter', wide: true },
-  { slug: 'idx-screener', wide: true },
-];
+import { projects } from '@/lib/projects';
 
 export default function Home() {
   return (
@@ -21,30 +13,30 @@ export default function Home() {
       <Navbar />
       <main>
         <Hero />
-        <section id="proyek" aria-labelledby="proyek-title">
+        <section className="me" id="tentang">
+          <Parallax className="me-photo">
+            <div className="me-panel" />
+            <img src="/portrait.webp" width="1200" height="1800" loading="lazy" alt="Tri Puji Antoro mengenakan jaket kulit hitam" />
+          </Parallax>
+          <div className="me-copy">
+            <h2>{profile.name}, biasa dipanggil {profile.nickname}</h2>
+            <p>Saya menggabungkan rekayasa perangkat lunak dengan AI yang bisa dipakai sehari-hari. Sekarang saya mengerjakan alur kerja model bahasa dan platform web untuk {profile.company}.</p>
+            <p>Perusahaan itu saya bangun bersama saudara saya, {profile.partner}. Ia menjabat Direktur, saya {profile.companyRole}. Saya juga sedang menempuh S1 Teknik Informatika di Universitas Pamulang dan meneliti machine learning untuk skripsi.</p>
+            <Link className="btn btn-dark" href="/about">Selengkapnya tentang saya</Link>
+          </div>
+        </section>
+        <section className="way">
+          <h2>Dari obrolan pertama sampai rilis</h2>
+          <ol className="deck">
+            {profile.process.map(({ title, detail }) => <li key={title}><h3>{title}</h3><p>{detail}</p></li>)}
+          </ol>
+        </section>
+        <section className="section works">
           <div className="section-head section-head-solo">
-            <h2 id="proyek-title">Proyek pilihan</h2>
-            <Link className="link" href="/projects">Semua proyek</Link>
+            <h2>Proyek</h2>
+            <Link className="link" href="/projects">Lihat semua dengan detail</Link>
           </div>
-          <div className="panels">
-            {featured.map(({ slug, wide }) => <ProjectPanel key={slug} project={getProject(slug) as Project} wide={wide} />)}
-          </div>
-        </section>
-        <section className="section" id="expertise">
-          <div className="section-head">
-            <h2>Yang saya kerjakan</h2>
-            <p>TypeScript untuk aplikasi web, Python untuk mengolah data dan menguji model.</p>
-          </div>
-          <ul className="rows">
-            {profile.expertise.map(({ title, summary, stack }) => (
-              <li key={title}><h3 lang="en">{title}</h3><p>{summary}</p><p>{stack}</p></li>
-            ))}
-          </ul>
-          <TechLogoGrid />
-        </section>
-        <section className="section about-teaser">
-          <h2>{profile.companyRole} di {profile.company}, sambil menyelesaikan S1 Teknik Informatika di UNPAM.</h2>
-          <Link className="link" href="/about">Tentang saya</Link>
+          <ProjectIndex projects={projects} />
         </section>
       </main>
       <Footer />

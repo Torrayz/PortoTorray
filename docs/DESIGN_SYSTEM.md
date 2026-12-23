@@ -1,18 +1,20 @@
 # Design system
 
-The site is a neutral studio. Colour only comes from the projects.
+The home page has one idea: a single application in 3D that comes apart into four layers as the visitor scrolls. Everything around it stays calm.
 
-- **Colour.** White, ink `#111212` and studio grey `#b9bcbc`. Each project has one `field` colour and matching text colour in `looks` (`lib/projects.ts`), taken from its own product or interface. Do not add a site-wide accent.
-- **Type.** Archivo, one variable file served locally. Hierarchy comes from size and weight. No italics, second typeface or coloured words in headings.
-- **Layout.** Full-bleed fields that touch each other, with square corners and no cards, shadows or borders around content. Lists are ruled rows.
-- **Images.** Real captures and photos only. A project without an interface shows how it works, as `RequestFlow` does for OpenCode + AgentRouter.
-- **Motion.** One short entrance in the hero and a small lift on project hover. Both are off under reduced motion. Nothing waits for scrolling to appear.
-- **Copy.** Indonesian throughout, except the professional role and technical terms. No section numbers or small uppercase labels.
+- **The object.** `lib/stack-scene.ts` builds it in code with three.js, so there is no model file to download. `POSES` holds the layer heights, camera and rotation for each stage; `StackCanvas` maps the scroll position to a stage and tints the page.
+- **Text for the layers.** Edit `expertise` in `content/profile.ts`. The order is top to bottom: interface, AI, data, server.
+- **Colour.** Ink `#18233d`, paper `#f7f9fc`, mist `#e1e7f1`, and the object's own cobalt, coral, teal and yellow. Buttons use ink. Projects keep their own `field` colour from `looks`.
+- **Type.** Funnel Display for headings, Funnel Sans for text, both through `next/font`.
+- **Motion.** Movement follows scrolling or the pointer. The only automatic entrance is the hero: the layers land, the headline rises. Lenis eases wheel scrolling; touch scrolling stays native.
+- **Reduced motion and fallback.** With reduced motion the object changes pose without easing or idle movement. If WebGL is missing, `public/stack.webp` is shown instead.
+- **Copy.** Indonesian, written for clients first. No section numbers or small uppercase labels.
 
-## Adding a project
-1. Add it to `projects` in `lib/projects.ts`.
+## Projects
+No project is featured: the home list and `/projects` give each one the same space.
+
+1. Edit `projects` in `lib/projects.ts` to add, remove or reorder.
 2. Put a 1920px-wide capture in `public/work/<slug>.webp`.
 3. Add its `field`, `ink` and image to `looks`. Check that text on the field has at least 4.5:1 contrast.
-4. To feature it on the homepage, add it to `featured` in `app/page.tsx`.
 
 Keep user identities, certificates and performance metrics tied to verified records.

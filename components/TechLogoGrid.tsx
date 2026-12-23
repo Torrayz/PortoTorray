@@ -1,17 +1,16 @@
 import Image from 'next/image';
 
 /** Brand artwork from Devicon (https://github.com/devicons/devicon), served locally. */
-const technologies = [
-  ['Next.js', 'nextjs'], ['React', 'react'], ['TypeScript', 'typescript'], ['Node.js', 'nodejs'],
-  ['Go', 'go'], ['PHP', 'php'], ['Python', 'python'], ['PostgreSQL', 'postgresql'],
-  ['Supabase', 'supabase'], ['Docker', 'docker'], ['Arch Linux', 'archlinux'], ['GitHub', 'github'],
-];
+const technologies: Record<string, string> = {
+  nextjs: 'Next.js', react: 'React', typescript: 'TypeScript', nodejs: 'Node.js', go: 'Go', php: 'PHP',
+  python: 'Python', postgresql: 'PostgreSQL', supabase: 'Supabase', docker: 'Docker', archlinux: 'Arch Linux', github: 'GitHub',
+};
 
-export function TechLogoGrid() {
+export function TechLogoGrid({ only = Object.keys(technologies) }: { only?: readonly string[] }) {
   return (
     <ul className="tech" aria-label="Teknologi yang dipakai">
-      {technologies.map(([name, file]) => (
-        <li key={file}><Image src={`/skill-logos/${file}.svg`} alt="" width={28} height={28} />{name}</li>
+      {only.map((file) => (
+        <li key={file}><Image src={`/skill-logos/${file}.svg`} alt="" width={26} height={26} />{technologies[file]}</li>
       ))}
     </ul>
   );

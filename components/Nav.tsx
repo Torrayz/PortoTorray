@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { profile } from '@/content/profile';
@@ -15,15 +15,19 @@ const links = [
   { label: 'Kontak', href: '/contact' },
 ];
 
+const onScroll = (tell: () => void) => { addEventListener('scroll', tell, { passive: true }); return () => removeEventListener('scroll', tell); };
+/** Whether the page has moved under the bar. */
+const isOver = () => scrollY > 80;
+
 export function Nav() {
   const pathname = usePathname();
-  const [open, setOpen] = useState(false);
+  /** The page on which the menu was opened. Going to another page closes it. */
+  const [openOn, setOpenOn] = useState<string | null>(null), open = openOn === pathname;
   const [away, setAway] = useState(false);
-  const [over, setOver] = useState(false);
+  const over = useSyncExternalStore(onScroll, isOver, () => false);
   const [paper, setPaper] = useState(false);
   const menu = useRef<HTMLDialogElement>(null);
 
-  useEffect(() => { setOpen(false); }, [pathname]);
   useEffect(() => {
     const dialog = menu.current;
     if (!dialog) return;
@@ -33,14 +37,12 @@ export function Nav() {
 
   // Out of the way while reading down, back as soon as the page moves up.
   useEffect(() => {
-    let from = scrollY; setOver(from > 80);
-    const onScroll = () => {
+    let from = scrollY;
+    return onScroll(() => {
       const moved = scrollY - from;
-      if (Math.abs(moved) < 12 && scrollY > 80) return;
-      setAway(moved > 0 && scrollY > 80); setOver(scrollY > 80); from = scrollY;
-    };
-    addEventListener('scroll', onScroll, { passive: true });
-    return () => removeEventListener('scroll', onScroll);
+      if (Math.abs(moved) < 12 && isOver()) return;
+      setAway(moved > 0 && isOver()); from = scrollY;
+    });
   }, []);
 
   // Dark letters once the white paper at the end of a page lies underneath.
@@ -61,15 +63,15 @@ export function Nav() {
       <nav className={css.links} aria-label="Navigasi utama">
         {links.map(({ label, href }) => <Link key={href} href={href} aria-current={current(href)}>{label}</Link>)}
       </nav>
-      <button type="button" className={css.toggle} aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}>Menu</button>
-      <dialog ref={menu} className={css.menu} aria-label="Menu" data-lenis-prevent onClose={() => setOpen(false)}>
+      <button type="button" className={css.toggle} aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpenOn(pathname)}>Menu</button>
+      <dialog ref={menu} className={css.menu} aria-label="Menu" data-lenis-prevent onClose={() => setOpenOn(null)}>
         <div className={css.menuTop}>
           <Wordmark className={css.menuMark} />
-          <button type="button" onClick={() => setOpen(false)}>Tutup</button>
+          <button type="button" onClick={() => setOpenOn(null)}>Tutup</button>
         </div>
         <div className={css.light} aria-hidden="true">{lines.map(({ name, nm, color }) => <i key={name} style={{ '--at': position(nm), '--c': color }} />)}</div>
         <nav aria-label="Navigasi utama">
-          {links.map(({ label, href }) => <Link key={href} href={href} aria-current={current(href)} onClick={() => setOpen(false)}>{label}</Link>)}
+          {links.map(({ label, href }) => <Link key={href} href={href} aria-current={current(href)} onClick={() => setOpenOn(null)}>{label}</Link>)}
         </nav>
         <p className={css.menuEnd}><span>{profile.location}</span><a className="link" href={profile.github} target="_blank" rel="noopener noreferrer">GitHub</a></p>
       </dialog>

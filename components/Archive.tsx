@@ -25,7 +25,7 @@ export function Archive() {
       if (!entry.isIntersecting) return;
       sight.disconnect();
       fetch('/api/github').then((response) => (response.ok ? response.json() : Promise.reject()))
-        .then((data: { repositories?: PublicRepository[] }) => { if (!left) data.repositories?.length ? setRepos(data.repositories) : setFailed(true); })
+        .then(({ repositories }: { repositories?: PublicRepository[] }) => { if (left) return; if (repositories?.length) setRepos(repositories); else setFailed(true); })
         .catch(() => { if (!left) setFailed(true); });
     }, { rootMargin: '600px 0px' });
     sight.observe(root.current!);

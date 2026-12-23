@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import css from './ContactForm.module.css';
 
 const topics = [
@@ -13,9 +13,11 @@ const topics = [
 type State = { kind: 'idle' | 'busy' | 'sent' } | { kind: 'error'; text: string };
 
 export function ContactForm() {
-  const opened = useRef(Date.now()), touched = useRef(0);
+  /** When the form appeared and when it was first touched. */
+  const opened = useRef(0), touched = useRef(0);
   const [state, setState] = useState<State>({ kind: 'idle' });
   const form = useRef<HTMLFormElement>(null);
+  useEffect(() => { opened.current = Date.now(); }, []);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -23,7 +25,7 @@ export function ContactForm() {
     setState({ kind: 'busy' });
     const data = new FormData(event.currentTarget);
     // The server turns away forms sent within a second (robots) or after 45 minutes. Counting from the first touch lets people read in peace.
-    const startedAt = Date.now() - touched.current > 1500 ? touched.current : opened.current;
+    const first = touched.current || opened.current, startedAt = Date.now() - first > 1500 ? first : opened.current;
     try {
       const response = await fetch('/api/contact', {
         method: 'POST',

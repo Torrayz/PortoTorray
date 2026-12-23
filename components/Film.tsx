@@ -1,10 +1,14 @@
 'use client';
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { SEEN, isForced, visit } from '@/lib/light/motion';
 import css from './Film.module.css';
 
 type Mode = 'waiting' | 'live' | 'still';
+
+const LESS_MOTION = '(prefers-reduced-motion: reduce)';
+const onSetting = (tell: () => void) => { const query = matchMedia(LESS_MOTION); query.addEventListener('change', tell); return () => query.removeEventListener('change', tell); };
+const isCalm = () => matchMedia(LESS_MOTION).matches && !isForced();
 
 /**
  * The stage behind the opening and the four skills. The text is ordinary HTML that scrolls on top;
@@ -15,7 +19,9 @@ export function Film({ children }: { children: ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const slider = useRef<HTMLInputElement>(null);
-  const [mode, setMode] = useState<Mode>('waiting');
+  /** The visitor asked for less motion. This may change while the page is open. */
+  const calm = useSyncExternalStore(onSetting, isCalm, () => false);
+  const [light, setLight] = useState<Mode>('waiting'), mode = calm ? 'still' : light;
   const [stop, setStop] = useState(0);
 
   useEffect(() => {
@@ -80,16 +86,14 @@ export function Film({ children }: { children: ReactNode }) {
     addEventListener('pointercancel', onUp);
 
     let sight: IntersectionObserver | undefined, size: ResizeObserver | undefined;
-    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (calm && !force) setMode('still');
-    else {
+    if (!calm && !isCalm()) {
       const opening = scrollY < innerHeight * 0.4 && !visit.has(SEEN);
       void import('@/lib/light/stage').then(({ LightStage }) => {
         if (closed) return;
         stage = new LightStage(canvas.current!, {
           opening, force, onTravel: show,
-          onLive: () => { live = true; setMode('live'); visit.note(SEEN); },
-          onFail: () => { live = false; show(wanted); setMode('still'); },
+          onLive: () => { live = true; setLight('live'); visit.note(SEEN); },
+          onFail: () => { live = false; show(wanted); setLight('still'); },
         });
         read(); measure();
         void stage.start(); void document.fonts.ready.then(measure);
@@ -100,12 +104,12 @@ export function Film({ children }: { children: ReactNode }) {
       });
     }
     return () => {
-      closed = true; cancelAnimationFrame(frame); stage?.stop(); sight?.disconnect(); size?.disconnect();
+      closed = true; setLight('waiting'); cancelAnimationFrame(frame); stage?.stop(); sight?.disconnect(); size?.disconnect();
       removeEventListener('scroll', onScroll); removeEventListener('resize', onScroll);
       input.removeEventListener('input', onInput); host.removeEventListener('pointermove', onMove); host.removeEventListener('pointerdown', onDown);
       removeEventListener('pointerup', onUp); removeEventListener('pointercancel', onUp);
     };
-  }, []);
+  }, [calm]);
 
   return (
     <div ref={root} className={css.film} data-mode={mode}>
@@ -116,7 +120,8 @@ export function Film({ children }: { children: ReactNode }) {
             <img src={`/cahaya/${name}.webp`} alt="" loading={i === 0 ? 'eager' : 'lazy'} />
           </picture>
         ))}
-        <canvas ref={canvas} aria-hidden="true" />
+        {/* A canvas that has let go of the graphics card cannot be used again, so every start gets its own. */}
+        <canvas key={calm ? 'calm' : 'live'} ref={canvas} aria-hidden="true" />
       </div>
       <div className={css.text}>{children}</div>
       <div className={css.lamp} data-shown={stop === 0 || undefined}>

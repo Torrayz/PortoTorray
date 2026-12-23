@@ -19,7 +19,8 @@ export function AdminCerts() {
   const supabase = getBrowserSupabase(), picker = useRef<HTMLInputElement>(null);
   const [user, setUser] = useState<User | null>(null);
   const [checking, setChecking] = useState(Boolean(supabase));
-  const [authorized, setAuthorized] = useState(false);
+  /** The account that turned out to be the owner's. */
+  const [owner, setOwner] = useState(''), authorized = user !== null && user.id === owner;
   const [draft, setDraft] = useState(EMPTY);
   const [rows, setRows] = useState<Credential[]>([]);
   const [busy, setBusy] = useState(false);
@@ -43,14 +44,13 @@ export function AdminCerts() {
   }, [supabase]);
 
   useEffect(() => {
-    if (!supabase || !user) { setAuthorized(false); setRows([]); return; }
+    if (!supabase || !user) return;
     let active = true;
     void (async () => {
       const { data, error } = await supabase.from('app_memberships').select('role').eq('user_id', user.id).eq('app_key', 'TORRAYZ_STUDIO').maybeSingle();
       if (!active) return;
-      const allowed = !error && ['owner', 'admin'].includes(data?.role ?? '');
-      setAuthorized(allowed);
-      if (allowed) await refresh(); else setNotice('Akun ini bukan pemilik portofolio.');
+      if (error || !['owner', 'admin'].includes(data?.role ?? '')) { setNotice('Akun ini bukan pemilik portofolio.'); return; }
+      setOwner(user.id); await refresh();
     })();
     return () => { active = false; };
   }, [supabase, user, refresh]);
@@ -66,7 +66,7 @@ export function AdminCerts() {
   }
 
   function signOut() {
-    setNotice('');
+    setNotice(''); setOwner(''); setRows([]);
     void supabase?.auth.signOut();
   }
 

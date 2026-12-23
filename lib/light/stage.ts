@@ -1,4 +1,4 @@
-import { Follower, clamp, smooth } from './motion';
+import { DIM, Follower, Strain, clamp, smooth, visit } from './motion';
 import { LightRenderer, type Quality } from './renderer';
 import { LAMP_REST, poseAt } from './scenes';
 
@@ -26,7 +26,7 @@ export class LightStage {
   private clock = 0; private opening: boolean;
   private readonly coarse = matchMedia('(pointer: coarse)').matches;
   private pixels = this.coarse ? 0.72e6 : 1.9e6; private grid = this.coarse ? 116 : 168;
-  private watch = { frames: 0, time: 0, steps: 0 };
+  private watch = { frames: 0, time: 0, steps: 0 }; private readonly strain = new Strain();
 
   constructor(private readonly canvas: HTMLCanvasElement, private readonly options: Options) { this.opening = options.opening; }
 
@@ -68,7 +68,7 @@ export class LightStage {
     const { renderer, canvas } = this;
     if (!renderer || this.closed || !this.visible) return;
     const dt = this.last ? Math.min((now - this.last) / 1000, 0.1) : 1 / 60;
-    if (this.last) this.measure(now - this.last);
+    if (this.last) { this.measure(now - this.last); if (!this.renderer) return; }
     this.last = now;
 
     const turned = this.lamp.step(dt), travelled = this.progress.step(dt);
@@ -91,16 +91,19 @@ export class LightStage {
 
   /** Slow devices get a smaller picture with fewer rays; if that is not enough, the still images take over. */
   private measure(ms: number) {
-    if (this.options.force || ms > 400) return;
+    if (this.options.force) return;
+    if (this.strain.exceeds(ms)) { this.tooSlow(); return; }
+    if (ms > 400) return;
     const w = this.watch; w.frames++; w.time += ms;
     if (w.frames < 28) return;
     const mean = w.time / w.frames; w.frames = 0; w.time = 0;
     if (mean < 23) return;
-    if (w.steps >= 3) { if (mean > 48) this.lost(); return; }
+    if (w.steps >= 3) { if (mean > 48) this.tooSlow(); return; }
     w.steps++; this.pixels *= mean > 40 ? 0.45 : 0.66; this.grid = Math.max(Math.round(this.grid * 0.8), 72); this.resize();
   }
 
-  private lost = (event?: Event) => { event?.preventDefault(); this.stop(); this.options.onFail('Grafis terlalu lambat atau terputus.'); };
+  private tooSlow() { visit.note(DIM); this.stop(); this.options.onFail('Perangkat ini terlalu lambat untuk cahaya langsung.'); }
+  private lost = (event: Event) => { event.preventDefault(); this.stop(); this.options.onFail('Sambungan ke kartu grafis terputus.'); };
 
   stop() {
     if (this.closed) return;

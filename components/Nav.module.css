@@ -1,10 +1,15 @@
-/* White text in difference mode: it turns dark by itself over the bright closing section. */
+/* Light letters over the dark, dark letters over the paper that ends every page. */
 .bar {
   position: fixed; z-index: 40; inset: 0 0 auto; display: flex; align-items: center; justify-content: space-between;
-  padding: 1.6rem var(--edge); color: #fff; mix-blend-mode: difference; pointer-events: none;
-  transition: transform 0.6s var(--out);
+  padding: 1.6rem var(--edge); color: var(--text); --ground: var(--black); pointer-events: none;
+  transition: transform 0.6s var(--out), color 0.35s;
 }
+.bar[data-ink] { color: var(--ink); --ground: var(--paper); }
+/* Away from the top of the page, whatever passes underneath fades out behind the letters. */
+.bar::before { content: ''; position: absolute; inset: 0 0 -2.25rem; z-index: -1; background: var(--ground); mask-image: linear-gradient(rgb(0 0 0 / 0.95) 42%, rgb(0 0 0 / 0.72) 62%, transparent); opacity: 0; transition: opacity 0.4s; }
+.bar[data-over]::before { opacity: 1; }
 .bar[data-away]:not(:focus-within) { transform: translateY(-110%); }
+.bar[data-away]:not(:focus-within)::before { opacity: 0; }
 .bar a, .bar > button { pointer-events: auto; }
 .brand { display: block; padding: 0.6rem 0; }
 .brand svg { width: 7.4rem; height: auto; }
@@ -43,6 +48,8 @@
 @keyframes ignite { from { opacity: 0; transform: scaleY(0); } }
 @keyframes arrive { from { opacity: 0; filter: blur(14px); transform: translateX(6vw); } }
 
+/* Without JavaScript nothing can follow what lies below, so the navigation stays at the top of the page. */
+@media (scripting: none) { .bar { position: absolute; } }
 @media (max-width: 46rem) {
   .bar { padding-block: 1rem; }
   .links { display: none; }

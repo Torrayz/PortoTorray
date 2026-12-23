@@ -94,10 +94,10 @@ h1, h2, h3 { font-weight: 300; text-wrap: balance; }
 
 /* Moving between pages: the old one goes dark, light sweeps over the new one, and a project screen travels to its new place. */
 ::view-transition { background: var(--black); pointer-events: none; }
-/* The navigation keeps inverting the page below it while pages change. */
-::view-transition-group(nav) { z-index: 100; animation: none; mix-blend-mode: difference; }
-::view-transition-old(nav) { display: none; }
-::view-transition-new(nav) { animation: none; }
+/* The navigation stays in front and takes its new colour while the light passes below it. */
+::view-transition-group(nav) { z-index: 100; animation: none; }
+::view-transition-old(nav) { animation: page-out 0.3s 0.3s linear both; }
+::view-transition-new(nav) { animation: nav-in 0.3s 0.3s linear both; }
 ::view-transition-old(.page) { animation: page-out 0.26s linear both; }
 ::view-transition-new(.page) {
   animation: page-in 0.95s 0.1s var(--out) both;
@@ -105,6 +105,7 @@ h1, h2, h3 { font-weight: 300; text-wrap: balance; }
 }
 ::view-transition-group(.morph) { z-index: 10; animation-duration: 0.85s; animation-timing-function: var(--in-out); }
 @keyframes page-out { to { opacity: 0; } }
+@keyframes nav-in { from { opacity: 0; } }
 @keyframes page-in { from { mask-position: 100% 0; } to { mask-position: 0 0; } }
 
 @media (prefers-reduced-motion: reduce) {

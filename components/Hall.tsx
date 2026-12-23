@@ -1,7 +1,7 @@
 'use client';
 
 import { useLayoutEffect, useRef, type CSSProperties, type ReactNode } from 'react';
-import { Follower, clamp, isForced, mix } from '@/lib/light/motion';
+import { DIM, Follower, Strain, clamp, isForced, mix, visit } from '@/lib/light/motion';
 import type { Room, View } from '@/lib/light/room';
 import { measure, paintWall } from '@/lib/light/wall';
 import css from './Hall.module.css';
@@ -43,8 +43,8 @@ export function Hall({ children, front, className, id, labelledBy, length, stops
 
   useLayoutEffect(() => {
     const host = root.current!, scene = world.current!, view = canvas.current!, query = matchMedia(WALK), force = isForced(), stops = JSON.parse(plan) as Stop[];
-    const walk = new Follower(0, 8), lampX = new Follower(0.3, 4), lampY = new Follower(0.92, 4), dim = new Follower(0, 7);
-    let room: Room | undefined, closed = false, asked = false, near = false, raf = 0, last = 0, rest = 0, slow = 0, unit = 1, focus: [number, number] = [0, length];
+    const walk = new Follower(0, 8), lampX = new Follower(0.3, 4), lampY = new Follower(0.92, 4), dim = new Follower(0, 7), strain = new Strain(36, 0.75);
+    let room: Room | undefined, closed = false, asked = false, near = false, raf = 0, last = 0, rest = 0, unit = 1, focus: [number, number] = [0, length];
 
     const read = () => {
       const box = host.getBoundingClientRect(), way = Math.max(box.height - innerHeight, 1);
@@ -73,7 +73,7 @@ export function Hall({ children, front, className, id, labelledBy, length, stops
       raf = 0;
       if (closed || !near || !query.matches) return;
       const gap = last ? now - last : 16, dt = Math.min(gap / 1000, 0.1); last = now;
-      if (room && !force && gap < 400) { slow = slow * 0.95 + (gap > 36 ? 0.05 : 0); if (slow > 0.75) dark(); }
+      if (room && !force && strain.exceeds(gap)) { visit.note(DIM); dark(); }
       walk.to = read();
       const moved = [walk.step(dt), lampX.step(dt), lampY.step(dt), dim.step(dt)].some(Boolean); rest = moved ? 0 : rest + 1;
       const at = pose(); place(at); room?.render(at, rest);

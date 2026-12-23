@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { profile } from '@/content/profile';
 import { ContactForm } from './ContactForm';
-import { Track } from './Track';
+import { Sheets } from './Sheets';
 import { Wordmark } from './Wordmark';
 import css from './Closing.module.css';
 
@@ -11,10 +11,10 @@ import css from './Closing.module.css';
  * `page` is the contact page itself, where the sheets come together on their own.
  */
 export function Closing({ form = false, page = false }: { form?: boolean; page?: boolean }) {
-  const Title = page ? 'h1' : 'h2';
+  const Root = page ? 'div' : 'footer', Title = page ? 'h1' : 'h2';
   return (
-    <Track as={page ? 'div' : 'footer'} className={`${css.root} ${page ? css.page : ''}`} id="kontak" still={page}>
-      <div className={css.sheets} aria-hidden="true"><i /><i /><i /></div>
+    <Root className={`${css.root} ${page ? css.page : ''}`} id="kontak">
+      <Sheets alone={page} />
       <div className={css.body}>
         <div className={css.head}>
           <Title className="t1">Ceritakan yang ingin kamu bangun</Title>
@@ -33,6 +33,6 @@ export function Closing({ form = false, page = false }: { form?: boolean; page?:
         </div>
         <Wordmark className={css.mark} />
       </div>
-    </Track>
+    </Root>
   );
 }

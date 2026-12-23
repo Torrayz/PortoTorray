@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, type ReactNode } from 'react';
 import { getImageProps } from 'next/image';
-import { clamp, isForced } from '@/lib/light/motion';
+import { DIM, Strain, clamp, isForced, visit } from '@/lib/light/motion';
 import css from './Portrait.module.css';
 
 /**
@@ -15,8 +15,8 @@ export function Portrait({ children, alt }: { children: ReactNode; alt: string }
   useEffect(() => {
     const host = root.current!, view = canvas.current!, image = photo.current!;
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const force = isForced(), coarse = matchMedia('(pointer: coarse)').matches;
-    let caustic: import('@/lib/light/caustic').Caustic | undefined, closed = false, asked = false, near = false, raf = 0, last = 0, time = 3, calm = 0, slow = 0;
+    const force = isForced(), coarse = matchMedia('(pointer: coarse)').matches, strain = new Strain(42, 0.7, 0.08);
+    let caustic: import('@/lib/light/caustic').Caustic | undefined, closed = false, asked = false, near = false, raf = 0, last = 0, time = 3, calm = 0;
     let drops: { x: number; y: number; age: number; force: number }[] = [], trail = { x: 0, y: 0 };
 
     const goal = () => {
@@ -31,7 +31,7 @@ export function Portrait({ children, alt }: { children: ReactNode; alt: string }
       raf = 0;
       if (!caustic || closed || !near) return;
       const gap = last ? now - last : 16, dt = Math.min(gap / 1000, 0.05); last = now;
-      if (!force && gap < 400) { slow = slow * 0.92 + (gap > 42 ? 0.08 : 0); if (slow > 0.7) { end(); return; } }
+      if (!force && strain.exceeds(gap)) { visit.note(DIM); end(); return; }
       const to = goal(); calm += (to - calm) * (1 - Math.exp(-dt * 7)); if (Math.abs(to - calm) < 0.0015) calm = to;
       time += dt * 0.9;
       drops = drops.map((d) => ({ ...d, age: d.age + dt })).filter((d) => d.age < 3);

@@ -13,7 +13,8 @@ The signature interaction: **the visitor's pointer is the lamp.** Moving it turn
 | Project hall | `components/Hall`, `lib/light/{room,wall}.ts` | A dark room. Children are ordinary HTML in a 3D scene; WebGL works out the light they throw through haze onto the floor. Used by `Gallery`, `Opening` and `NextProject`. |
 | Ray diagrams | `components/Path` | Steps as sheets of glass. What a step turns away leaves the beam as an orange ray. CSS only. |
 | Spectra | `components/{Spectrum,Strip,Index,Pane}`, `lib/spectrum.ts` | Every technology is one line. Red is what visitors see, violet is AI. |
-| Closing | `components/Closing` | Three sheets of light slide together into white paper with the contact form. |
+| Closing | `components/{Closing,Sheets}` | Three sheets of light slide together into white paper with the contact form. The edge keeps the red, orange and yellow a prism shows between dark and light. |
+| Navigation | `components/Nav` | Light letters over the dark, dark letters over the paper. It leaves while the visitor reads down and returns on the way up. |
 
 Rendering stops as soon as nothing moves, so a page at rest costs nothing.
 
@@ -39,9 +40,11 @@ Text about the owner is in `content/profile.ts`. Keep identities, certificates a
 
 ## Fallbacks
 - **Reduced motion:** no camera walk, no page transition, no moving light. The opening shows still images and every section is in its final state.
-- **No WebGL2 or a slow device:** `Film` lowers its resolution three times, then switches to the stills in `public/cahaya/`. The hall keeps working in CSS 3D with a blurred copy of each screenshot as light.
+- **No WebGL2 or a slow device:** `Film` lowers its resolution three times, then switches to the stills in `public/cahaya/`. The hall keeps working in CSS 3D with a blurred copy of each screenshot as light. A device that was too slow once is remembered for the rest of the visit, so it does not have to try again on every page (`Strain` and `visit` in `lib/light/motion.ts`).
 - **Small and touch screens:** the hall becomes a row to swipe, diagrams run downwards, and the word breaks into TOR and RAYZ.
 - **No JavaScript:** all text, images and links are there; the contact form needs JavaScript.
+
+Checked in Chromium, Firefox and WebKit. Nothing depends on blending moving elements, which WebKit does not do everywhere: colours that must add up are added in a canvas or in one background.
 
 `?cahaya=paksa` keeps the live light on without a graphics card. It is meant for tests and for making new stills.
 

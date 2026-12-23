@@ -1,12 +1,10 @@
 'use client';
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { isForced } from '@/lib/light/motion';
+import { SEEN, isForced, visit } from '@/lib/light/motion';
 import css from './Film.module.css';
 
 type Mode = 'waiting' | 'live' | 'still';
-
-const HINT_SEEN = 'berkas-terang';
 
 /**
  * The stage behind the opening and the four skills. The text is ordinary HTML that scrolls on top;
@@ -74,12 +72,12 @@ export function Film({ children }: { children: ReactNode }) {
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (calm && !force) setMode('still');
     else {
-      const opening = scrollY < innerHeight * 0.4 && !sessionStorage.getItem(HINT_SEEN);
+      const opening = scrollY < innerHeight * 0.4 && !visit.has(SEEN);
       void import('@/lib/light/stage').then(({ LightStage }) => {
         if (closed) return;
         stage = new LightStage(canvas.current!, {
           opening, force,
-          onLive: () => { setMode('live'); sessionStorage.setItem(HINT_SEEN, '1'); },
+          onLive: () => { setMode('live'); visit.note(SEEN); },
           onFail: () => setMode('still'),
         });
         read();

@@ -95,6 +95,12 @@ export const RAYS_V = `${HEAD}
 uniform sampler2D uA0, uB0, uA1; uniform mat3 uToScreen, uToTable; uniform vec2 uSize; uniform float uGrid, uFlux, uFrame; uniform vec3 uLamp;
 flat out vec3 col;
 ${SPECTRUM}
+/** Narrows a stretch of the ray, from x to y, to where start + slope * t is not negative. */
+void keep(float start, float slope, inout vec2 stretch) {
+  if (abs(slope) < 1e-6) { if (start < 0.0) stretch.y = -1.0; }
+  else if (slope > 0.0) stretch.x = max(stretch.x, -start / slope);
+  else stretch.y = min(stretch.y, -start / slope);
+}
 void main() {
   int id = gl_VertexID >> 1, g = int(uGrid); ivec2 c = ivec2(id % g, id / g);
   vec4 b = texelFetch(uB0, c, 0); vec2 p0 = texelFetch(uA0, c, 0).xy, d = texelFetch(uA1, c, 0).xy - p0; float len = length(d);
@@ -106,11 +112,12 @@ void main() {
   vec3 k = uToTable[axis];
   float strip = abs(k.x * d.y - k.y * d.x - (p0.x * d.y - p0.y * d.x) * k.z) * 2.0 / uSize[axis];
   col = (b.w < 0.5 ? uLamp : spectrum(b.x)) * b.y * uFlux / max(strip, 1e-6);
-  // Keep the part in front of the camera; drivers disagree about lines that run behind it.
-  float low = 0.0, high = len, nearest = 0.12;
-  if (abs(e.z) > 1e-6) { float cut = (nearest - s.z) / e.z; if (e.z > 0.0) low = max(low, cut); else high = min(high, cut); }
-  if (high <= low || s.z + e.z * low < nearest * 0.99) { col = vec3(0.0); return; }
-  s += e * ((gl_VertexID & 1) == 0 ? low : high);
+  // Keep the part in front of the camera and in the picture; drivers disagree about lines that run far beyond it.
+  vec2 kept = vec2(0.0, len);
+  keep(s.z - 0.12, e.z, kept);
+  for (int i = 0; i < 2; i++) { keep(1.1 * s.z - s[i], 1.1 * e.z - e[i], kept); keep(1.1 * s.z + s[i], 1.1 * e.z + e[i], kept); }
+  if (kept.y <= kept.x) { col = vec3(0.0); return; }
+  s += e * ((gl_VertexID & 1) == 0 ? kept.x : kept.y);
   vec2 nudge = (fract(vec2(id) * vec2(0.7548776662, 0.5698402910) + uFrame * vec2(0.3819660113, 0.2360679775)) - 0.5) * 2.0 / uSize;
   gl_Position = vec4(s.xy + nudge * s.z, 0.0, s.z);
 }`;

@@ -190,7 +190,7 @@ export class LightRenderer {
         this.rays.reverse();
       }
       // Growing by a third makes old light fade with the third power of time: no ghosts of the picture before.
-      this.lightFrames = still ? this.lightFrames + 1 / 3 : Math.min(this.lightFrames + 1, 1 / fresh);
+      this.lightFrames = this.lightFrames < 1 ? 1 : still ? this.lightFrames + 1 / 3 : Math.min(this.lightFrames + 1, 1 / fresh);
       p.blend.use().tex('uPrev', 0, this.light[0].tex[0]).tex('uNow', 1, this.batch.tex[0]).mat3('uToTable', c.toTable).mat3('uOldScreen', this.oldScreen ?? c.toScreen).f('uMix', 1 / this.lightFrames);
       this.cover(this.light[1]); this.light.reverse(); this.oldScreen = c.toScreen; this.frameNo++;
     }

@@ -1,8 +1,9 @@
 .bench { --beam: 7.5rem; --turned: #ff8b66; --speed: 0.34s; overflow: clip; }
 .path { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); padding-inline: var(--edge); }
-.path li { position: relative; display: grid; grid-template-rows: subgrid; grid-row: span 3; }
-.pass { align-self: end; padding-right: clamp(1rem, 2vw, 2.25rem); }
-.pass h3 { font-size: var(--t-3); font-weight: 400; font-stretch: 116%; letter-spacing: -0.018em; line-height: 1.2; }
+/* Four rows shared by all steps, so the titles stand on one line and the texts begin on one line, however long they are. */
+.path li { position: relative; display: grid; grid-template-rows: subgrid; grid-row: span 4; }
+.pass { display: grid; grid-template-rows: subgrid; grid-row: span 2; padding-right: clamp(1rem, 2vw, 2.25rem); }
+.pass h3 { align-self: end; font-size: var(--t-3); font-weight: 400; font-stretch: 116%; letter-spacing: -0.018em; line-height: 1.2; }
 .pass p { margin-top: 0.55rem; font-size: 1rem; line-height: 1.5; color: var(--soft); max-width: 17.5rem; }
 
 /* The beam, one stretch per step, and the glass it meets. */
@@ -41,7 +42,7 @@
   .path { display: block; }
   .path li { display: block; padding: 0 0 2.6rem 3.4rem; }
   .path li:last-child { padding-bottom: 0.5rem; }
-  .pass { padding-right: 0; }
+  .pass { display: block; padding-right: 0; }
   .pass p { max-width: 30rem; }
   .beam { position: absolute; inset: 0 auto 0 0; width: 2rem; height: auto; }
   .beam::before, .beam::after, .path li:first-child .beam::before, .path li:first-child .beam::after { inset: 0 auto 0 50%; transform-origin: 50% 0; }

@@ -15,7 +15,8 @@
 .list li { position: relative; display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 6fr) minmax(8rem, 2fr); align-items: baseline; gap: 0.3rem var(--gap); padding: 1.05rem 0; transition: opacity 0.3s; }
 .list:has(a:hover) li:not(:has(a:hover)) { opacity: 0.45; }
 .list h3 { font-size: 1.25rem; font-weight: 400; font-stretch: 112%; letter-spacing: -0.012em; line-height: 1.35; overflow-wrap: anywhere; }
-.list h3 a::after { content: ''; position: absolute; inset: 0; }
+/* The whole entry is the link. */
+.list h3 a::after { content: ''; position: absolute; inset: 0; pointer-events: auto; }
 .list p { color: var(--soft); }
 .language { display: flex; align-items: center; gap: 0.6rem; }
 .language i { flex: none; width: 3px; height: 1.15em; background: var(--c); }

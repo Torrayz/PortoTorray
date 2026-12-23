@@ -111,10 +111,11 @@ export function Hall({ children, front, className, id, labelledBy, length, stops
     const onPointer = (event: PointerEvent) => { lampX.to = clamp((event.clientX / innerWidth) * 2 - 1, -1, 1) * 0.95; lampY.to = mix(0.66, 1.25, event.clientY / innerHeight); wake(); };
     const choose = (pane?: HTMLElement | null) => { if (pane) { const { x, w } = measure(pane, scene, unit); focus = [x, x + w]; } dim.to = pane && glance ? 1 : 0; wake(); };
     const onOver = (event: PointerEvent) => choose((event.target as Element).closest<HTMLElement>('[data-pane]'));
-    // Keyboard: moving to something on the wall walks there.
+    // Keyboard: moving to something on the wall walks there. In the row it comes to the front.
     const onFocus = (event: FocusEvent) => {
       const target = event.target as HTMLElement, stop = target.closest<HTMLElement>('[data-at]');
-      if (!stop || !query.matches || !target.matches(':focus-visible')) return;
+      if (!stop || !target.matches(':focus-visible')) return;
+      if (!query.matches) { stop.scrollIntoView({ block: 'nearest', inline: 'start', behavior: 'instant' }); return; }
       scrollTo({ top: host.getBoundingClientRect().top + scrollY + ((host.offsetHeight - innerHeight) * Number(stop.dataset.at)) / Math.max(stops.length - 1, 1), behavior: 'instant' });
       choose(stop.querySelector<HTMLElement>('[data-pane]'));
     };

@@ -22,7 +22,7 @@
 }
 .lamp input::before {
   content: ''; position: absolute; top: 0; left: 50%; width: 16rem; height: 3px; margin-left: -8rem;
-  transform: translateX(calc(var(--at) * 50vw)); background: radial-gradient(closest-side, #fff, rgb(255 255 255 / 0)); pointer-events: none;
+  transform: translateX(calc(var(--at) * 50vw)); background: radial-gradient(closest-side, #fff, rgb(255 255 255 / 0));
 }
 .lamp input::-webkit-slider-thumb { appearance: none; width: 5rem; height: 1.35rem; background: none; }
 .lamp input::-moz-range-thumb { width: 5rem; height: 1.35rem; border: 0; background: none; }

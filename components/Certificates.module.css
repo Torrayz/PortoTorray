@@ -4,7 +4,7 @@
   background: linear-gradient(112deg, rgb(214 232 236 / 0.07), rgb(214 232 236 / 0.015) 38%, rgb(214 232 236 / 0.05) 72%, rgb(214 232 236 / 0.02));
 }
 /* Polished edges catch the light on one side only. */
-.panes li::before { content: ''; position: absolute; inset: 0; border: solid; border-width: 1px 0 0 1.5px; border-image: linear-gradient(135deg, rgb(226 240 244 / 0.75), rgb(226 240 244 / 0.12) 60%, transparent) 1; pointer-events: none; }
+.panes li::before { content: ''; position: absolute; inset: 0; border: solid; border-width: 1px 0 0 1.5px; border-image: linear-gradient(135deg, rgb(226 240 244 / 0.75), rgb(226 240 244 / 0.12) 60%, transparent) 1; }
 .panes h2 { margin-bottom: 0.9rem; font-size: clamp(1.7rem, 2.6vw, 2.5rem); color: var(--text); }
 .panes li:only-child { max-width: 38rem; }
 .panes p { max-width: 24em; }

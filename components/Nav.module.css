@@ -22,6 +22,8 @@
 .menu {
   width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 1rem var(--edge) 2.4rem; border: 0;
   background: var(--black); color: var(--text); overflow: auto;
+  /* The bar lets clicks through between its links, and the menu would inherit that. */
+  pointer-events: auto;
 }
 .menu[open] { display: flex; flex-direction: column; }
 .menu::backdrop { background: var(--black); }

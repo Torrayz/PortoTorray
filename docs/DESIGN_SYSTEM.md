@@ -26,6 +26,7 @@ All in `app/globals.css`.
 - **Colour.** `--black` and `--text` carry the site, `--soft` and `--faint` are for secondary text, `--paper` and `--ink` only appear in the closing. There is no accent colour: every other colour is light, computed from a wavelength or taken from a screenshot. Buttons show the spectrum on hover.
 - **Type.** One variable family, TikTok Sans. The wide light cut (`.giant`, `.t1`, `.t2`) is the voice; running text stays at normal width. `lib/type.ts` knows the letter widths, so a project name fills its line without running over.
 - **Space.** `--edge`, `--gap` and `--section` scale with the screen.
+- **Clicks.** Decoration drawn with `::before` or `::after` never takes a click, because it often reaches over its neighbours. A link that covers a whole entry switches this back on, as in `Archive.module.css`.
 - **Motion.** `--out` for things that arrive, `--in-out` for things that travel. Movement follows the scroll or the pointer; nothing loops.
 
 Rules that keep it from looking like a template: no cards, no rounded boxes, no labels above headings, no section numbers, no gradient text. Text always has at least 4.5:1 contrast; a line's colour is lightened before it is used for words.
@@ -41,7 +42,7 @@ All project content is in `lib/projects.ts`. No project is featured; the order i
 Text about the owner is in `content/profile.ts`. Keep identities, certificates and numbers tied to verified records.
 
 ## Fallbacks
-- **Reduced motion:** no camera walk, no page transition, no moving light. The opening shows still images and every section is in its final state.
+- **Reduced motion:** no camera walk, no page transition, no moving light. The opening shows still images and every section is in its final state. The opening and the hall follow the setting while the page is open.
 - **No WebGL2 or a slow device:** `Film` lowers its resolution three times, then switches to the stills in `public/cahaya/`. The hall keeps working in CSS 3D with a blurred copy of each screenshot as light. A device that was too slow once is remembered for the rest of the visit, so it does not have to try again on every page (`Strain` and `visit` in `lib/light/motion.ts`).
 - **Small and touch screens:** the hall becomes a row to swipe, diagrams run downwards, and the word breaks into TOR and RAYZ.
 - **No JavaScript:** all text, images and links are there; the contact form needs JavaScript.

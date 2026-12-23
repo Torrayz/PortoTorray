@@ -24,7 +24,7 @@
   .intro::before { display: none; }
   /* Shade behind the text, as tall as the text. */
   .name { position: relative; isolation: isolate; }
-  .name::before { content: ''; position: absolute; z-index: -1; inset: -5rem auto -24rem calc(var(--edge) * -1); width: 100vw; background: linear-gradient(transparent, rgb(4 6 7 / 0.62) 6rem, rgb(4 6 7 / 0.88) 10rem); pointer-events: none; }
+  .name::before { content: ''; position: absolute; z-index: -1; inset: -5rem auto -24rem calc(var(--edge) * -1); width: 100vw; background: linear-gradient(transparent, rgb(4 6 7 / 0.62) 6rem, rgb(4 6 7 / 0.88) 10rem); }
 }
 /* Phones on their side. */
 @media (max-height: 32rem) and (min-aspect-ratio: 5/4) {

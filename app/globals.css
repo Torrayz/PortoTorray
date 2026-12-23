@@ -32,6 +32,8 @@
 @font-face { font-family: 'Sans early'; font-stretch: 135%; src: local('Arial'), local('Liberation Sans'); size-adjust: 122.9%; ascent-override: 81.4%; descent-override: 24.4%; line-gap-override: 0%; }
 
 *, *::before, *::after { box-sizing: border-box; }
+/* Shades, lines and glows are drawn with these and often reach over their neighbours, so they never take a click. */
+*::before, *::after { pointer-events: none; }
 html { background: var(--black); color-scheme: dark; -webkit-text-size-adjust: 100%; scroll-padding-top: 5.5rem; }
 /* Full-screen scenes start at the very top; other targets stay clear of the navigation. */
 #keahlian, #tentang, #karya { scroll-margin-top: -5.5rem; }
@@ -76,7 +78,7 @@ h1, h2, h3 { font-weight: 300; text-wrap: balance; }
   background: var(--text); color: var(--black); transition: background-color 0.3s, color 0.3s;
 }
 .btn::after {
-  content: ''; position: absolute; inset: auto 0 -0.55rem; height: 0.3rem; pointer-events: none;
+  content: ''; position: absolute; inset: auto 0 -0.55rem; height: 0.3rem;
   background: linear-gradient(90deg, #ff4b33, #ffb13d, #e9f26a, #4fe39a, #46c8f5, #5a6bff, #a05cff);
   opacity: 0; transform: scaleX(0.4) translateY(-0.3rem); transition: opacity 0.35s, transform 0.6s var(--out);
 }

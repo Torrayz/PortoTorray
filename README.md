@@ -1,9 +1,9 @@
 # PortoTorray / TORRAYZ
 
-Portfolio of **Tri Puji Antoro (Torrayz)**, Full-Stack & AI Application Engineer. A monochrome portrait and rendered keycaps open a midnight-blue gallery with copper highlights. Longer case studies use a light background. See [Design system](docs/DESIGN_SYSTEM.md).
+Portfolio of **Tri Puji Antoro (Torrayz)**, Full-Stack & AI Application Engineer. A neutral, studio-like site where colour only comes from the projects themselves. See [Design system](docs/DESIGN_SYSTEM.md).
 
 ## Stack
-Next.js 16 App Router, React 19, TypeScript, Motion for React, GSAP ScrollTrigger, custom CSS, Supabase PostgreSQL/Auth/Storage, GitHub public REST API.
+Next.js 16 App Router, React 19, TypeScript, plain CSS (no animation library), Supabase PostgreSQL/Auth/Storage, GitHub public REST API.
 
 ## Local
 Requires Node 22.
@@ -32,13 +32,18 @@ New standalone Vercel project, root directory `/`. Existing `Torrayz/pemprogtuga
 
 ## Content & accuracy
 - The portfolio role matches the [GitHub profile](https://github.com/Torrayz). The OpenCode + AgentRouter case study describes the [local proxy](https://github.com/Torrayz/opencode-agentrouter/blob/HEAD/proxy.mjs) and follows the project's [verification notes](https://github.com/Torrayz/opencode-agentrouter/blob/HEAD/VERIFICATION.md) for pending Windows checks.
-- GitHub avatar URL uses the real user avatar rather than a synthetic portrait.
+- The portrait is the owner's real photo, not a synthetic one.
 - Education, location and professional role are user-supplied; degree/tenure/cert dates are not invented.
 - TOEFL/BNSP/programming are **categories only** until the owner uploads and publishes evidence.
 - Omit unverified project metrics, awards, certificate IDs, and private repo implementation details.
 - Architectural Luxury is intentionally NOT part of this implementation; it is reserved for a separate repo.
 
 ## Visual assets
-Skills & Tools uses locally served original-colour SVG Devicon brand marks in `public/skill-logos/` (Devicon project; trademarks belong to their owners). About loads the current GitHub avatar. The homepage uses a manually masked copy of that photo in `public/torrayz.webp`. To update the homepage portrait, replace it with a transparent 2:3 crop. Local font licenses are in `public/fonts/`.
+Skills use locally served original-colour SVG Devicon brand marks in `public/skill-logos/` (Devicon project; trademarks belong to their owners). The font licence is in `public/fonts/`.
 
-Selected project covers are local WebP files. `stryde.webp` uses the [catalog product photo](https://github.com/Torrayz/tokosepatu/blob/HEAD/public/products/sneaker-runner-pro.png) with the background removed. `newshub.webp` is a crop of the [NewsHub homepage](https://newshub-torray.vercel.app/). `idx-screener.webp` is a crop of the [dashboard screenshot](https://github.com/Torrayz/screnidx/blob/HEAD/screenshots/dashboard.png), not a live market feed.
+`public/portrait.webp` is a black-and-white cut-out of the owner's GitHub photo. To replace it, use a transparent 2:3 image, ideally 1200 x 1800 or larger.
+
+Project images in `public/work/` are captures of the real projects, taken from their public repositories:
+- `newshub`, `madura-store`, `mister-komputer`, `torray-student` and `blooming-garden` were captured from a local run without a database. Blooming Garden's control panel is hidden, and Mister Komputer is cropped above its live counters.
+- `idx-screener` is a [repository screenshot](https://github.com/Torrayz/screnidx/blob/HEAD/screenshots/eod-prediksi.png), not a live market feed.
+- `stryde*` are [catalogue product photos](https://github.com/Torrayz/tokosepatu/tree/HEAD/public/products). The main shoe has its background removed.

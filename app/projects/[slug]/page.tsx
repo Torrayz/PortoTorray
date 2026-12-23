@@ -1,13 +1,76 @@
-import type{Metadata}from'next';import{notFound}from'next/navigation';import Link from'next/link';
-import{ArrowLeft,ArrowUpRight,GitBranch,Check,Compass}from'lucide-react';
-import{Navbar}from'@/components/Navbar';import{Footer}from'@/components/Footer';import{projects,getProject}from'@/lib/projects';
-import { ProjectArt } from '@/components/ProjectArt';
-type Params={params:Promise<{slug:string}>};
-export function generateStaticParams(){return projects.map(p=>({slug:p.slug}))}
-export async function generateMetadata({params}:Params):Promise<Metadata>{const{slug}=await params;const p=getProject(slug);return{title:p?.name||'Project',description:p?.summary}}
-export default async function Detail({params}:Params){const{slug}=await params;const p=getProject(slug);if(!p)notFound();
- return <><Navbar/><main className="inner-page"><section className="case-hero container"><Link className="back-link" href="/projects"><ArrowLeft size={17}/> All projects</Link><span className="overline">{p.kicker} / {p.year}</span><h1>{p.name}<em>.</em></h1><p>{p.headline}</p><div className="case-tags">{p.stack.map(t=><span key={t}>{t}</span>)}</div><div className="case-actions"><a className="btn btn-dark" href={p.repo} target="_blank" rel="noopener noreferrer"><GitBranch size={17}/> GitHub repository <ArrowUpRight size={17}/></a>{p.live&&<a className="btn btn-border" href={p.live} target="_blank" rel="noopener noreferrer">Live preview <ArrowUpRight size={17}/></a>}</div></section>
-  <div className="container case-preview"><ProjectArt project={p} /></div>
-  <section className="container case-content"><article><span className="overline">01 / CONTEXT</span><h2>Why this project?</h2><p>{p.objective}</p></article><article><span className="overline">02 / IMPLEMENTATION</span><h2>Building approach.</h2><p>{p.contribution}</p><ul>{p.highlights.map(h=><li key={h}><Check size={18}/>{h}</li>)}</ul></article><article><span className="overline">03 / NEXT ITERATION</span><h2>What comes next.</h2><ul>{p.nextSteps.map(h=><li key={h}><Compass size={18}/>{h}</li>)}</ul></article></section>
-  <section className="container case-last"><Link href="/projects">Explore other projects <ArrowUpRight size={18}/></Link></section>
- </main><Footer/></>}
+import type { Metadata } from 'next';
+import Image from 'next/image';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { Navbar } from '@/components/Navbar';
+import { Footer } from '@/components/Footer';
+import { fieldStyle } from '@/components/ProjectPanel';
+import { RequestFlow } from '@/components/RequestFlow';
+import { getLook, getProject, projects } from '@/lib/projects';
+
+type Params = { params: Promise<{ slug: string }> };
+
+const catalogue = [
+  ['oxford-classic', 'Oxford Classic'], ['air-lite', 'Air Lite'], ['derby-elite', 'Derby Elite'], ['canvas-low', 'Canvas Low'],
+];
+
+export function generateStaticParams() {
+  return projects.map(({ slug }) => ({ slug }));
+}
+
+export async function generateMetadata({ params }: Params): Promise<Metadata> {
+  const project = getProject((await params).slug);
+  return { title: project?.name ?? 'Proyek', description: project?.summary };
+}
+
+export default async function Detail({ params }: Params) {
+  const project = getProject((await params).slug);
+  if (!project) notFound();
+  const { image } = getLook(project.slug);
+  const next = projects[(projects.indexOf(project) + 1) % projects.length];
+  return (
+    <>
+      <div className={`case-top case-${project.slug}`} style={fieldStyle(project.slug)}>
+        <Navbar />
+        <header className="case-head">
+          <h1>{project.name}</h1>
+          <div>
+            <p className="case-line">{project.headline}</p>
+            <p>{project.stack.join(', ')}. {project.year}.</p>
+            <div className="actions">
+              {project.live && <a className="btn btn-field" href={project.live} target="_blank" rel="noopener noreferrer">Buka situs</a>}
+              <a className={project.live ? 'link' : 'btn btn-field'} href={project.repo} target="_blank" rel="noopener noreferrer">Kode di GitHub</a>
+            </div>
+          </div>
+        </header>
+        <div className="case-art">
+          {image
+            ? <Image src={image.src} width={image.width} height={image.height} alt={image.alt} sizes="100vw" priority />
+            : <RequestFlow />}
+        </div>
+      </div>
+      <main className="section case-body">
+        <section><h2>Tujuan</h2><p className="case-lead">{project.objective}</p></section>
+        <section>
+          <h2>Pengerjaan</h2>
+          <div>
+            <p>{project.contribution}</p>
+            <ul>{project.highlights.map((x) => <li key={x}>{x}</li>)}</ul>
+          </div>
+        </section>
+        {project.slug === 'stryde' && (
+          <div className="catalogue">
+            {catalogue.map(([file, name]) => (
+              <figure key={file}><Image src={`/work/stryde-${file}.webp`} width={900} height={900} alt="" sizes="(max-width: 800px) 50vw, 25vw" /><figcaption>{name}</figcaption></figure>
+            ))}
+          </div>
+        )}
+        <section><h2>Berikutnya</h2><ul>{project.nextSteps.map((x) => <li key={x}>{x}</li>)}</ul></section>
+      </main>
+      <Link className="next-case" href={`/projects/${next.slug}`} style={fieldStyle(next.slug)}>
+        <span>Proyek berikutnya</span><strong>{next.name}</strong>
+      </Link>
+      <Footer />
+    </>
+  );
+}

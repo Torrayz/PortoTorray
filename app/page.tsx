@@ -1,80 +1,51 @@
-export const dynamic = 'force-dynamic';
-
 import Link from 'next/link';
-import { ArrowUpRight, Code2, Database, Terminal, BrainCircuit } from 'lucide-react';
 import { Navbar } from '@/components/Navbar';
 import { Hero } from '@/components/Hero';
-import { Reveal } from '@/components/Reveal';
-import { ProjectGallery } from '@/components/ProjectGallery';
-import { Process } from '@/components/Process';
-import { Archive } from '@/components/Archive';
-import { Certificates } from '@/components/Certificates';
-import { Footer } from '@/components/Footer';
+import { ProjectPanel } from '@/components/ProjectPanel';
 import { TechLogoGrid } from '@/components/TechLogoGrid';
+import { Footer } from '@/components/Footer';
 import { profile } from '@/content/profile';
-import { getPublicRepos } from '@/lib/github';
-import { getPublishedCredentials } from '@/lib/supabase';
+import { getProject, type Project } from '@/lib/projects';
 
-const icons = { cpu: BrainCircuit, code: Code2, database: Database, terminal: Terminal };
+const featured: { slug: string; wide?: boolean }[] = [
+  { slug: 'stryde', wide: true },
+  { slug: 'newshub' },
+  { slug: 'madura-store' },
+  { slug: 'opencode-agentrouter', wide: true },
+  { slug: 'idx-screener', wide: true },
+];
 
-export default async function Home() {
-  const [repos, credentials] = await Promise.all([getPublicRepos(), getPublishedCredentials()]);
-
+export default function Home() {
   return (
     <>
       <Navbar />
       <main>
-        <Hero repoCount={repos.length} />
-        <section className="work-section" id="work">
-          <div className="container">
-            <Reveal className="work-intro">
-              <div>
-                <span className="overline">01 / Proyek pilihan</span>
-                <h2>Project <em>Showcase.</em></h2>
-              </div>
-              <Link href="/projects" className="text-link">
-                Semua proyek <ArrowUpRight size={17} aria-hidden />
-              </Link>
-            </Reveal>
-            <ProjectGallery featured />
+        <Hero />
+        <section id="proyek" aria-labelledby="proyek-title">
+          <div className="section-head section-head-solo">
+            <h2 id="proyek-title">Proyek pilihan</h2>
+            <Link className="link" href="/projects">Semua proyek</Link>
+          </div>
+          <div className="panels">
+            {featured.map(({ slug, wide }) => <ProjectPanel key={slug} project={getProject(slug) as Project} wide={wide} />)}
           </div>
         </section>
-        <section className="expertise-section" id="expertise">
-          <div className="container expertise-layout">
-            <Reveal className="section-heading expertise-intro">
-              <span className="overline">02 / Keahlian</span>
-              <h2>Skills <em>&amp; tools.</em></h2>
-              <p>Saya memakai TypeScript untuk aplikasi web dan Python untuk mengolah data serta menguji model.</p>
-              <Link href="/about" className="text-link">
-                Latar belakang saya <ArrowUpRight size={17} aria-hidden />
-              </Link>
-            </Reveal>
-            <div className="expertise-list">
-              {profile.expertise.map(({ title, summary, stack, icon }, index) => {
-                const Icon = icons[icon];
-                return (
-                  <Reveal key={title} delay={index * 0.07}>
-                    <article className="expertise-item">
-                      <Icon size={24} aria-hidden />
-                      <div>
-                        <h3>{title}</h3>
-                        <p>{summary}</p>
-                        <p className="expertise-stack">{stack}</p>
-                      </div>
-                    </article>
-                  </Reveal>
-                );
-              })}
-            </div>
-            <Reveal className="expertise-tools">
-              <h3>Tool yang saya pakai</h3>
-              <TechLogoGrid />
-            </Reveal>
+        <section className="section" id="expertise">
+          <div className="section-head">
+            <h2>Yang saya kerjakan</h2>
+            <p>TypeScript untuk aplikasi web, Python untuk mengolah data dan menguji model.</p>
           </div>
+          <ul className="rows">
+            {profile.expertise.map(({ title, summary, stack }) => (
+              <li key={title}><h3 lang="en">{title}</h3><p>{summary}</p><p>{stack}</p></li>
+            ))}
+          </ul>
+          <TechLogoGrid />
         </section>
-        <Process />
-        <Certificates items={credentials} compact />
-        <Archive repos={repos} />
+        <section className="section about-teaser">
+          <h2>{profile.companyRole} di {profile.company}, sambil menyelesaikan S1 Teknik Informatika di UNPAM.</h2>
+          <Link className="link" href="/about">Tentang saya</Link>
+        </section>
       </main>
       <Footer />
     </>

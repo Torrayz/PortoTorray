@@ -1,12 +1,62 @@
 'use client';
-import{useMemo,useState}from'react';import{ArrowUpRight,Code2,Search,GitBranch,Star,Archive as ArchiveIcon}from'lucide-react';
-import type{PublicRepository}from'@/lib/github';
-export function Archive({repos}:{repos:PublicRepository[]}){
- const[query,setQuery]=useState(''),[language,setLanguage]=useState('All'),[showArchived,setShowArchived]=useState(false);
- const langs=useMemo(()=>['All',...Array.from(new Set(repos.map(r=>r.language).filter((x):x is string=>Boolean(x)))).sort()], [repos]);
- const visible=useMemo(()=>repos.filter(r=>r.archived?showArchived:true).filter(r=>language==='All'||r.language===language).filter(r=>[r.name,r.description,r.language].join(' ').toLowerCase().includes(query.toLowerCase())),[repos,showArchived,language,query]);
- return <section className="archive-section section-ivory" id="archive"><div className="container"><div className="section-heading inline-heading"><div><span className="overline">OPEN SOURCE / THE FULL RECORD</span><h2>Repository <em>archive.</em></h2><p>Proyek publik dari GitHub @Torrayz, termasuk eksperimen, latihan, dan aplikasi dalam pengembangan.</p></div><a href="https://github.com/Torrayz?tab=repositories" target="_blank" rel="noopener noreferrer" className="text-link">Browse on GitHub <ArrowUpRight size={17}/></a></div>
-  <div className="archive-panel"><div className="archive-search-row"><label className="archive-search"><Search size={18}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Cari proyek atau teknologi" aria-label="Cari repository"/></label><select value={language} onChange={e=>setLanguage(e.target.value)} aria-label="Filter bahasa pemrograman">{langs.map(x=><option key={x}>{x}</option>)}</select><label className="archived-option"><input type="checkbox" checked={showArchived} onChange={e=>setShowArchived(e.target.checked)}/> Termasuk arsip</label></div>
-  <div className="repo-list">{visible.length?visible.map(repo=><a key={repo.id} href={repo.html_url} target="_blank" rel="noopener noreferrer" className="repo-row"><div className="repo-icon"><GitBranch size={17}/></div><div className="repo-main"><h3>{repo.name}</h3><p>{repo.description||'Repository proyek / eksperimen.'}</p></div><div className="repo-data"><span>{repo.language||'—'}</span><span><Star size={13}/>{repo.stargazers_count}</span>{repo.archived&&<span>Archived</span>}</div><ArrowUpRight className="repo-row-link" size={18}/></a>):<p className="archive-empty">Tidak ada repository yang cocok dengan pencarian.</p>}</div><div className="repo-footer"><span>{repos.length?`Menampilkan ${visible.length} dari ${repos.length} repository publik`:'GitHub API sedang tidak tersedia. Buka profil GitHub untuk daftar terbaru.'}</span><a target="_blank" rel="noopener noreferrer" href="https://github.com/Torrayz">View GitHub profile <ArrowUpRight size={15}/></a></div></div>
- </div></section>
+
+import { useMemo, useState } from 'react';
+import type { PublicRepository } from '@/lib/github';
+
+const FIRST = 12;
+
+export function Archive({ repos }: { repos: PublicRepository[] }) {
+  const [query, setQuery] = useState('');
+  const [language, setLanguage] = useState('');
+  const [showArchived, setShowArchived] = useState(false);
+  const [all, setAll] = useState(false);
+
+  const languages = useMemo(
+    () => Array.from(new Set(repos.map((r) => r.language).filter((x): x is string => Boolean(x)))).sort(),
+    [repos],
+  );
+  const matches = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return repos.filter((r) =>
+      (showArchived || !r.archived) &&
+      (!language || r.language === language) &&
+      [r.name, r.description, r.language].join(' ').toLowerCase().includes(q));
+  }, [repos, query, language, showArchived]);
+  const visible = all ? matches : matches.slice(0, FIRST);
+
+  return (
+    <section className="section" id="archive">
+      <div className="section-head">
+        <h2>Semua repositori</h2>
+        <p>Kode publik di GitHub, termasuk latihan kuliah dan eksperimen kecil.</p>
+      </div>
+      {repos.length === 0 ? (
+        <p className="empty">Daftar dari GitHub sedang tidak tersedia. <a className="link" href="https://github.com/Torrayz?tab=repositories" target="_blank" rel="noopener noreferrer">Buka profil GitHub</a></p>
+      ) : (
+        <>
+          <div className="filters">
+            <input id="repo-search" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Cari nama atau teknologi" aria-label="Cari repositori" />
+            <select id="repo-language" value={language} onChange={(e) => setLanguage(e.target.value)} aria-label="Saring menurut bahasa pemrograman">
+              <option value="">Semua bahasa</option>
+              {languages.map((x) => <option key={x}>{x}</option>)}
+            </select>
+            <label><input id="repo-archived" type="checkbox" checked={showArchived} onChange={(e) => setShowArchived(e.target.checked)} /> Termasuk arsip</label>
+          </div>
+          <ul className="rows repo-rows">
+            {visible.map((repo) => (
+              <li key={repo.id}>
+                <h3><a href={repo.html_url} target="_blank" rel="noopener noreferrer">{repo.name}</a></h3>
+                <p>{repo.description}</p>
+                <p>{repo.language}{repo.archived && ' (arsip)'}</p>
+              </li>
+            ))}
+          </ul>
+          {matches.length === 0 && <p className="empty">Tidak ada repositori yang cocok.</p>}
+          {matches.length > visible.length && (
+            <button type="button" className="btn btn-line" onClick={() => setAll(true)}>Tampilkan semua ({matches.length})</button>
+          )}
+        </>
+      )}
+    </section>
+  );
 }

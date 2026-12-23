@@ -1,28 +1,27 @@
-export const dynamic='force-dynamic';
+export const dynamic = 'force-dynamic';
 import type { Metadata } from 'next';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { Archive } from '@/components/Archive';
-import { ProjectGallery } from '@/components/ProjectGallery';
+import { ProjectPanel } from '@/components/ProjectPanel';
+import { projects } from '@/lib/projects';
 import { getPublicRepos } from '@/lib/github';
 
-export const metadata: Metadata = { title: 'Projects' };
+export const metadata: Metadata = { title: 'Proyek', description: 'Studi kasus dan repositori publik Tri Puji Antoro.' };
 
 export default async function Projects() {
   const repos = await getPublicRepos();
   return (
     <>
       <Navbar />
-      <main className="inner-page">
-        <section className="container inner-hero">
-          <span className="overline">Work / Engineering notes</span>
-          <h1>Projects, <em>in context.</em></h1>
-          <p>Catatan tentang integrasi AI dan aplikasi web yang saya bangun, beserta repositori publiknya di GitHub.</p>
-        </section>
-        <section className="container inner-selected">
-          <h2 className="overline">Studi kasus pilihan</h2>
-          <ProjectGallery />
-        </section>
+      <main>
+        <header className="page-head">
+          <h1>Proyek</h1>
+          <p>Aplikasi web, integrasi AI, dan eksperimen yang saya bangun. Buka salah satunya untuk melihat tujuan, fitur, dan yang masih perlu dikerjakan.</p>
+        </header>
+        <div className="panels">
+          {projects.map((project) => <ProjectPanel key={project.slug} project={project} />)}
+        </div>
         <Archive repos={repos} />
       </main>
       <Footer />

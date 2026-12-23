@@ -1,72 +1,43 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ArrowUpRight, MapPin, BriefcaseBusiness, GraduationCap } from 'lucide-react';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
-import { Avatar } from '@/components/Avatar';
-import { Reveal } from '@/components/Reveal';
 import { profile } from '@/content/profile';
 
-export const metadata: Metadata = { title: `About ${profile.name}` };
+export const metadata: Metadata = { title: 'Tentang', description: `${profile.name}, ${profile.role} di Tangerang.` };
 
-const principles = [
-  { n: '01', title: 'Tentukan batas AI', detail: 'Pilih tugas yang cocok untuk model bahasa. Untuk hak akses dan validasi data, gunakan aturan di backend.' },
-  { n: '02', title: 'Periksa hasilnya', detail: 'Uji dengan contoh yang hasilnya sudah diketahui, termasuk saat data tidak lengkap atau API gagal merespons.' },
-  { n: '03', title: 'Beri pengguna kendali', detail: 'Tunjukkan kapan aplikasi masih menunggu jawaban dan apa yang bisa dilakukan jika proses terhenti.' },
+const steps = [
+  { title: 'Petakan alur data', detail: 'Saya tentukan data yang perlu dikirim ke model. Di OpenCode, misalnya, gambar dan hasil pemanggilan alat bisa sama pentingnya dengan teks.' },
+  { title: 'Tentukan batas AI', detail: 'Model bahasa dipakai untuk tugas yang cocok. Hak akses dan validasi data tetap diatur di backend.' },
+  { title: 'Buat prototipe', detail: 'Saya pakai asisten coding untuk mencoba ide, lalu meninjau kodenya dan menghubungkannya ke API.' },
+  { title: 'Uji sebelum rilis', detail: 'Saya periksa hasilnya saat data tidak lengkap dan saat API menolak permintaan atau terputus di tengah proses.' },
+  { title: 'Beri pengguna kendali', detail: 'Aplikasi menunjukkan kapan ia masih menunggu jawaban dan apa yang bisa dilakukan jika proses terhenti.' },
 ];
 
 export default function About() {
   return (
     <>
       <Navbar />
-      <main className="inner-page">
-        <section className="container inner-hero">
-          <span className="overline">About / {profile.nickname}</span>
-          <h1>Tri Puji <em>Antoro.</em></h1>
-          <p>
-            Saya {profile.nickname}, <span lang="en">{profile.role}</span> di Tangerang.
-            Saya membuat aplikasi web dan alat bantu untuk developer yang bekerja dengan agen AI.
-          </p>
-        </section>
-        <section className="container about-profile">
-          <Reveal><Avatar /></Reveal>
-          <Reveal className="about-profile-copy">
-            <span className="overline">Cara saya bekerja</span>
-            <h2>Coding dengan <em>AI.</em></h2>
-            <p>
-              Saya sering memakai agen AI untuk mencoba ide langsung lewat kode.
-              Setelah prototipenya jalan, saya periksa lagi cara aplikasi menyimpan data,
-              menangani kesalahan, dan membatasi akses pengguna.
-            </p>
-            <p>
-              Saya juga membuat alat untuk agen yang saya pakai. Salah satunya adalah proxy lokal
-              yang menghubungkan OpenCode ke AgentRouter. Tantangannya ada di riwayat percakapan:
-              gambar dan hasil pemanggilan alat harus tetap terbaca saat format pesan berubah.
-            </p>
-            <p>
-              Di {profile.company}, saya berperan sebagai {profile.companyRole}.
-              Saya juga sedang menempuh {profile.education} dan mempelajari penerapan machine learning.
-            </p>
-            <div className="about-meta">
-              <span><MapPin size={16} aria-hidden />{profile.location}</span>
-              <span><GraduationCap size={16} aria-hidden />Universitas Pamulang</span>
-              <span><BriefcaseBusiness size={16} aria-hidden />{profile.companyRole}</span>
-            </div>
-            <Link href="/contact" className="btn btn-dark">Diskusikan proyek <ArrowUpRight size={18} aria-hidden /></Link>
-          </Reveal>
-        </section>
-        <section className="container about-principles">
-          <Reveal>
-            <span className="overline">Prinsip kerja</span>
-            <h2>Merancang fitur AI.</h2>
-          </Reveal>
-          <div className="principles-grid">
-            {principles.map(({ n, title, detail }) => (
-              <Reveal key={n}>
-                <article><span>{n}</span><h3>{title}</h3><p>{detail}</p></article>
-              </Reveal>
-            ))}
+      <main>
+        <section className="about-top">
+          <div className="about-photo"><img src="/portrait.webp" width="1200" height="1800" alt="Tri Puji Antoro mengenakan jaket kulit hitam" /></div>
+          <div className="about-copy">
+            <h1>{profile.name}</h1>
+            <p className="case-lead">Saya {profile.nickname}, membuat aplikasi web dan alat bantu untuk developer yang bekerja dengan agen AI.</p>
+            <p>Saya sering memakai agen AI untuk mencoba ide langsung lewat kode. Setelah prototipenya jalan, saya periksa lagi cara aplikasi menyimpan data, menangani kesalahan, dan membatasi akses pengguna.</p>
+            <p>Saya juga membuat alat untuk agen yang saya pakai. Salah satunya adalah <Link className="link" href="/projects/opencode-agentrouter">proxy lokal yang menghubungkan OpenCode ke AgentRouter</Link>. Tantangannya ada di riwayat percakapan: gambar dan hasil pemanggilan alat harus tetap terbaca saat format pesan berubah.</p>
+            <dl>
+              <div><dt>Pekerjaan</dt><dd>{profile.companyRole}, {profile.company}</dd></div>
+              <div><dt>Pendidikan</dt><dd>{profile.education}, sedang ditempuh</dd></div>
+              <div><dt>Lokasi</dt><dd>{profile.location}</dd></div>
+            </dl>
           </div>
+        </section>
+        <section className="section">
+          <div className="section-head"><h2>Cara saya bekerja</h2><p>Saat membuat fitur AI, saya mulai dengan satu pertanyaan: bagian mana dari pekerjaan pengguna yang bisa dibantu oleh model?</p></div>
+          <ol className="rows rows-two">
+            {steps.map(({ title, detail }) => <li key={title}><h3>{title}</h3><p>{detail}</p></li>)}
+          </ol>
         </section>
       </main>
       <Footer />

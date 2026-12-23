@@ -58,6 +58,13 @@ export function Film({ children }: { children: ReactNode }) {
     const used = () => { host.dataset.used = ''; };
     const input = slider.current!, onInput = () => { setLamp(Number(input.value) / 100); used(); };
     input.addEventListener('input', onInput);
+    // The upper right corner of every paragraph while its stop is held, from -1 to 1. It depends on the screen, the font and the text.
+    const measure = () => stage?.setCorners(stops.map((el) => {
+      const lead = el.querySelector('.lead'), text = lead?.parentElement; if (!lead || !text) return undefined;
+      const { right, top } = lead.getBoundingClientRect(), fromBottom = text.getBoundingClientRect().bottom - top + (parseFloat(getComputedStyle(text).bottom) || 0);
+      return [(right / innerWidth) * 2 - 1, (fromBottom / canvas.current!.clientHeight) * 2 - 1];
+    }));
+
     // The lamp follows the pointer; on touch it follows a sideways drag, so vertical swipes still scroll.
     let grab: { x: number; lamp: number } | null = null, travel = 0;
     const onMove = (event: PointerEvent) => {
@@ -84,11 +91,11 @@ export function Film({ children }: { children: ReactNode }) {
           onLive: () => { live = true; setMode('live'); visit.note(SEEN); },
           onFail: () => { live = false; show(wanted); setMode('still'); },
         });
-        read();
-        void stage.start();
+        read(); measure();
+        void stage.start(); void document.fonts.ready.then(measure);
         sight = new IntersectionObserver(([entry]) => stage?.setVisible(entry.isIntersecting));
         sight.observe(host);
-        size = new ResizeObserver(() => stage?.resize());
+        size = new ResizeObserver(() => { stage?.resize(); measure(); });
         size.observe(canvas.current!);
       });
     }

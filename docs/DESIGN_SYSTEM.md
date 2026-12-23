@@ -18,6 +18,8 @@ The signature interaction: **the visitor's pointer is the lamp.** Moving it turn
 
 Rendering stops as soon as nothing moves, so a page at rest costs nothing. While things move, every frame builds on the one before. How long old light stays is set in seconds, not in frames, and light that has moved on is replaced at once, so slow devices show no trails (`stage.ts`, `moved` in `renderer.ts`).
 
+Text over the light stays readable because every scene has a `shade` in `scenes.ts`: past a soft edge the light drops to a few percent. Where a strong beam heads for the text (`over`), the shade follows the paragraph, which `Film` measures on the page. The gap between the letters grows with the width of the screen, so neighbours never look in from the side.
+
 ## Tokens
 All in `app/globals.css`.
 

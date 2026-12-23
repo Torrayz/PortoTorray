@@ -15,6 +15,8 @@ type Stop = {
   /** How far the lamp turns from edge to edge, in radians. */
   reach: number;
   exposure: number; lens: [number, number, number]; shade: Pose['shade'];
+  /** A strong beam heads for the text here, so the shade reaches as far as the paragraph does. */
+  over?: true;
 };
 
 const O = 1, A = 4, Y = 5, Z = 6;
@@ -24,7 +26,7 @@ const wide: Stop[] = [
   { letter: null, gap: 0.11, stack: 0, target: [0, -1.02], distance: 9.4, pitch: 0.88, fov: 0.58, shift: [0, 0], aim: [0, 0], angle: -1.72, half: 3.64, lines: [1.04, 0.2, 0.012], power: 1.6, reach: 0.62, exposure: 1.5, lens: [0.22, 1.5, 0.22], shade: [0, 1, -1, 0.95, 0.05] },
   { letter: O, gap: 3.6, stack: 0, target: [0, -0.75], distance: 6.2, pitch: 0.72, fov: 0.5, shift: [-0.52, 0], aim: [0, 0], angle: -1.6, half: 0.52, lines: [0.16, 0.06, 0], power: 2.2, reach: 0.36, exposure: 1.5, lens: [0.22, 1.5, 0.22], shade: [0.88, 0.47, -1.06, 0.95, 0.06] },
   { letter: A, gap: 3.6, stack: 0, target: [0, -0.55], distance: 6.4, pitch: 0.72, fov: 0.5, shift: [-0.3, 0], aim: [-0.16, 0], angle: -1.25, half: 0.09, lines: SINGLE, power: 4, reach: 0.3, exposure: 1.5, lens: [0.22, 1.5, 0.22], shade: [0.88, 0.47, -1.15, 0.7, 0.1] },
-  { letter: Y, gap: 3.6, stack: 0, target: [0, -0.62], distance: 6.2, pitch: 0.72, fov: 0.5, shift: [-0.46, 0], aim: [0, 0], angle: -1.5708, half: 0.42, lines: [0.28, 0.09, 0], power: 2.4, reach: 0.3, exposure: 1.5, lens: [0.22, 1.5, 0.22], shade: [0.6, 0.8, -0.98, 0.7, 0.05] },
+  { letter: Y, gap: 3.6, stack: 0, target: [0, -0.62], distance: 6.2, pitch: 0.72, fov: 0.5, shift: [-0.46, 0], aim: [0, 0], angle: -1.5708, half: 0.42, lines: [0.28, 0.09, 0], power: 2.4, reach: 0.3, exposure: 1.5, lens: [0.22, 1.5, 0.22], shade: [0.6, 0.8, -0.98, 0.7, 0.05], over: true },
   { letter: Z, gap: 3.6, stack: 0, target: [0, -0.2], distance: 6, pitch: 0.66, fov: 0.5, shift: [-0.46, 0], aim: [-0.05, 0.3], angle: -0.8, half: 0.09, lines: SINGLE, power: 3.6, reach: 0.3, exposure: 1.5, lens: [0.22, 1.5, 0.22], shade: [0.88, 0.47, -1.1, 0.7, 0.08] },
 ];
 
@@ -54,16 +56,22 @@ function place(gap: number, stack: number) {
   return letters;
 }
 
+/** Widens the shade until it covers a paragraph whose upper right corner is at `corner` (-1 to 1). */
+const cover = ({ over, shade: [x, y, from, width, keep] }: Stop, corner?: Vec2): Pose['shade'] => [x, y, over && corner ? Math.max(from, corner[0] * x + corner[1] * y - width * 0.4) : from, width, keep];
+
 /**
  * @param progress 0 is the word, 1 to 4 are the letters; fractions travel between them.
  * @param lamp -1 (left) to 1 (right).
+ * @param corners where the paragraph of every stop reaches furthest into the picture.
  */
-export function poseAt(progress: number, lamp: number, aspect: number): Pose {
+export function poseAt(progress: number, lamp: number, aspect: number, corners: (Vec2 | undefined)[] = []): Pose {
   const portrait = aspect < 0.86, stops = portrait ? tall : wide;
   const p = Math.min(Math.max(progress, 0), LAST_STOP), i = Math.min(Math.floor(p), LAST_STOP - 1);
   const linear = p - i, t = linear * linear * (3 - 2 * linear), a = stops[i], b = stops[i + 1];
   // The word opens up quickly, then the camera flies through the gap.
-  const open = Math.min(t * 1.35, 1), gap = mix(a.gap, b.gap, open), stack = mix(a.stack, b.stack, open), letters = place(gap, stack);
+  // Beside a single letter there is room for the whole width of the screen, so its neighbours stay out of the picture.
+  const apart = (s: Stop) => (s.letter === null ? s.gap : s.gap * Math.max(1, 1 + (aspect - 1.55) * 0.56));
+  const open = Math.min(t * 1.35, 1), gap = mix(apart(a), apart(b), open), stack = mix(a.stack, b.stack, open), letters = place(gap, stack);
   const at = (s: Stop): Vec2 => (s.letter === null ? [0, 0] : [letters[s.letter * 4], letters[s.letter * 4 + 1]]);
   const anchor = mixAll(at(a), at(b), t), travel = Math.sin(Math.PI * t);
   const add = (v: Vec2): Vec2 => [anchor[0] + v[0], anchor[1] + v[1]];
@@ -78,6 +86,6 @@ export function poseAt(progress: number, lamp: number, aspect: number): Pose {
       aim: add(mixAll(a.aim, b.aim, t)), angle: mix(a.angle, b.angle, t) - (lamp - LAMP_REST) * mix(a.reach, b.reach, t) / 2 * 1.2,
       half: mix(a.half, b.half, t), spread: 0, lines: mixAll(a.lines, b.lines, t), power: mix(a.power, b.power, t),
     },
-    exposure: mix(a.exposure, b.exposure, t), lens: mixAll(a.lens, b.lens, t), shade: mixAll(a.shade, b.shade, t),
+    exposure: mix(a.exposure, b.exposure, t), lens: mixAll(a.lens, b.lens, t), shade: mixAll(cover(a, corners[i]), cover(b, corners[i + 1]), t),
   };
 }

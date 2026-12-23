@@ -1,5 +1,5 @@
 import { DIM, Follower, Strain, clamp, smooth, visit } from './motion';
-import { LightRenderer, type Quality } from './renderer';
+import { LightRenderer, type Quality, type Vec2 } from './renderer';
 import { LAMP_REST, poseAt } from './scenes';
 
 type Options = {
@@ -50,6 +50,9 @@ export class LightStage {
   setProgress(value: number) { if (value !== this.progress.to) { this.progress.to = value; this.wake(); } }
   /** -1 is far left, 1 is far right. */
   setLamp(value: number) { this.lamp.to = clamp(value, -1, 1); this.wake(); }
+  /** Where the text of every stop reaches furthest into the picture, so that the light can keep clear of it. */
+  setCorners(value: (Vec2 | undefined)[]) { this.corners = value; this.wake(); }
+  private corners: (Vec2 | undefined)[] = [];
   setVisible(value: boolean) { this.visible = value; if (value) this.wake(); }
 
   resize = () => {
@@ -77,7 +80,7 @@ export class LightStage {
     if (travelled) this.options.onTravel(this.progress.now);
     // What was drawn before fades within a fixed time, whatever the frame rate.
     const replaced = (seconds: number) => 1 - Math.exp(-dt / seconds);
-    const pose = poseAt(this.progress.now, this.lamp.now, canvas.width / canvas.height);
+    const pose = poseAt(this.progress.now, this.lamp.now, canvas.width / canvas.height, this.corners);
     if (this.opening) {
       this.clock += dt;
       const s = this.clock, away = 1 - clamp(this.progress.now * 2);

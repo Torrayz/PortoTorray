@@ -6,15 +6,17 @@
 
 .band { position: relative; margin-top: clamp(3rem, 6vw, 5.5rem); cursor: pointer; touch-action: pan-y; user-select: none; }
 .lines { position: relative; height: clamp(13rem, 25vw, 25rem); overflow: clip; mask-image: linear-gradient(transparent, #000 16%, #000 78%, transparent); }
-.lines i { position: absolute; inset-block: 0; left: calc(var(--x) * 100%); width: calc(2px + var(--n) * 1.6px); margin-left: calc(-1px - var(--n) * 0.8px); background: var(--c); opacity: calc(0.62 + min(var(--n), 2) * 0.19); transition: opacity 0.35s, transform 0.7s var(--out); }
-.lines i::after { content: ''; position: absolute; inset: 0 calc(-1rem - var(--n) * 0.45rem); background: linear-gradient(90deg, transparent, var(--c), transparent); opacity: calc(0.12 + var(--n) * 0.035); transition: opacity 0.35s, transform 0.7s var(--out); }
+.lines i { position: absolute; inset-block: 0; left: calc(var(--x) * 100%); width: calc(2px + var(--n) * 1.6px); margin-left: calc(-1px - var(--n) * 0.8px); background: var(--c); opacity: calc(0.62 + min(var(--n), 2) * 0.19); transition: opacity 0.7s, transform 0.9s var(--out); }
+.lines i::after { content: ''; position: absolute; inset: 0 calc(-1rem - var(--n) * 0.45rem); background: linear-gradient(90deg, transparent, var(--c), transparent); opacity: calc(0.12 + var(--n) * 0.035); transition: opacity 0.7s, transform 0.9s var(--out); }
 .lines[data-active] i { opacity: 0.2; }
 .lines[data-active] i[data-on] { opacity: 1; transform: scaleX(2); }
 .lines[data-active] i[data-on]::after { opacity: 0.4; transform: scaleX(2.4); }
+/* Like a plucked string: a line lights at once and fades slowly, so a quick sweep leaves a trail. */
+.lines[data-active] i[data-on], .lines[data-active] i[data-on]::after { transition-duration: 0.07s, 0.35s; }
 /* The name slides along to the lit line; at both ends it stays inside the page. */
 .band span {
   position: absolute; top: 100%; left: calc(var(--x) * 100%); transform: translateX(calc(var(--x) * -100%)); white-space: nowrap; font-size: 1.0625rem; line-height: 1.2; color: var(--word);
-  transition: left 0.45s var(--out), transform 0.45s var(--out), color 0.35s; animation: named 0.3s;
+  transition: left 0.35s var(--out), transform 0.35s var(--out), color 0.2s; animation: named 0.2s;
 }
 @keyframes named { from { opacity: 0; } }
 

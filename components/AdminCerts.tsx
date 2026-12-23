@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import { Fragment, useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import type { User } from '@supabase/supabase-js';
 import { getBrowserSupabase, type Credential } from '@/lib/supabase';
 import css from './AdminCerts.module.css';
@@ -24,6 +24,8 @@ export function AdminCerts() {
   const [rows, setRows] = useState<Credential[]>([]);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
+  /** Counts what was saved: every new certificate gets fresh fields, so none of them is marked as a mistake. */
+  const [saved, setSaved] = useState(0);
   const change = (part: Partial<Draft>) => setDraft((now) => ({ ...now, ...part }));
 
   useEffect(() => {
@@ -60,7 +62,12 @@ export function AdminCerts() {
     setBusy(true); setNotice('');
     const { error } = await supabase.auth.signInWithPassword({ email: String(data.get('email')).trim(), password: String(data.get('password')) });
     setBusy(false);
-    if (error) setNotice(`Belum bisa masuk: ${error.message}`);
+    if (error) setNotice(error.code === 'invalid_credentials' ? 'Email atau kata sandinya salah.' : `Belum bisa masuk: ${error.message}`);
+  }
+
+  function signOut() {
+    setNotice('');
+    void supabase?.auth.signOut();
   }
 
   async function save(event: FormEvent) {
@@ -85,7 +92,7 @@ export function AdminCerts() {
       setNotice(`Sertifikat gagal disimpan: ${error.message}`);
     } else {
       setNotice(draft.status === 'published' ? 'Sertifikat tersimpan dan tampil di situs.' : 'Sertifikat tersimpan sebagai draf.');
-      setDraft(EMPTY); if (picker.current) picker.current.value = '';
+      setDraft(EMPTY); setSaved((count) => count + 1);
       await refresh();
     }
     setBusy(false);
@@ -131,20 +138,22 @@ export function AdminCerts() {
       </form>
     );
   }
-  if (!authorized) return <div className={css.form}>{message}<button type="button" className="btn btn-line" onClick={() => supabase.auth.signOut()}>Keluar</button></div>;
+  if (!authorized) return <div className={css.form}>{message}<button type="button" className="btn btn-line" onClick={signOut}>Keluar</button></div>;
 
   return (
     <div className={css.desk}>
       <form className={css.form} onSubmit={save}>
         <h2 className="t2">Tambah sertifikat</h2>
-        <label>Nama sertifikat<input value={draft.title} onChange={(e) => change({ title: e.target.value })} minLength={3} maxLength={150} required /></label>
-        <label className={css.half}>Jenis<select value={draft.category} onChange={(e) => change({ category: e.target.value })}>{Object.entries(CATEGORIES).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
-        <label className={css.half}>Tanggal terbit<input type="date" value={draft.issued_on} onChange={(e) => change({ issued_on: e.target.value })} /></label>
-        <label>Penerbit, sesuai yang tertulis di sertifikat<input value={draft.issuer} onChange={(e) => change({ issuer: e.target.value })} minLength={2} maxLength={150} required /></label>
-        <label>Ringkasan<textarea value={draft.summary} onChange={(e) => change({ summary: e.target.value })} maxLength={1000} rows={3} /></label>
-        <label>Tautan verifikasi, kalau ada<input type="url" value={draft.verification_url} onChange={(e) => change({ verification_url: e.target.value })} placeholder="https://" pattern="https://.*" maxLength={500} /></label>
-        <label>Berkas bukti, tetap pribadi (JPG, PNG, WEBP, atau PDF sampai 6 MB)<input ref={picker} type="file" accept=".pdf,.png,.jpg,.jpeg,.webp" /></label>
-        <label>Tampil di situs<select value={draft.status} onChange={(e) => change({ status: e.target.value as Status })}><option value="draft">Belum, simpan sebagai draf</option><option value="published">Ya, terbitkan keterangannya</option></select></label>
+        <Fragment key={saved}>
+          <label>Nama sertifikat<input value={draft.title} onChange={(e) => change({ title: e.target.value })} minLength={3} maxLength={150} required /></label>
+          <label className={css.half}>Jenis<select value={draft.category} onChange={(e) => change({ category: e.target.value })}>{Object.entries(CATEGORIES).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
+          <label className={css.half}>Tanggal terbit<input type="date" value={draft.issued_on} onChange={(e) => change({ issued_on: e.target.value })} /></label>
+          <label>Penerbit, sesuai yang tertulis di sertifikat<input value={draft.issuer} onChange={(e) => change({ issuer: e.target.value })} minLength={2} maxLength={150} required /></label>
+          <label>Ringkasan<textarea value={draft.summary} onChange={(e) => change({ summary: e.target.value })} maxLength={1000} rows={3} /></label>
+          <label>Tautan verifikasi, kalau ada<input type="url" value={draft.verification_url} onChange={(e) => change({ verification_url: e.target.value })} placeholder="https://" pattern="https://.*" maxLength={500} /></label>
+          <label>Berkas bukti, tetap pribadi (JPG, PNG, WEBP, atau PDF sampai 6 MB)<input ref={picker} type="file" accept=".pdf,.png,.jpg,.jpeg,.webp" /></label>
+          <label>Tampil di situs<select value={draft.status} onChange={(e) => change({ status: e.target.value as Status })}><option value="draft">Belum, simpan sebagai draf</option><option value="published">Ya, terbitkan keterangannya</option></select></label>
+        </Fragment>
         <button className="btn" disabled={busy}>{busy ? 'Menyimpan' : 'Simpan sertifikat'}</button>
         {message}
       </form>
@@ -165,7 +174,7 @@ export function AdminCerts() {
             ))}
           </ul>
         ) : <p className={css.none}>Belum ada sertifikat. Tambahkan yang pertama lewat formulir.</p>}
-        <p className={css.account}>Masuk sebagai {user.email}. <button type="button" className="link" onClick={() => supabase.auth.signOut()}>Keluar</button></p>
+        <p className={css.account}>Masuk sebagai {user.email}. <button type="button" className="link" onClick={signOut}>Keluar</button></p>
       </section>
     </div>
   );

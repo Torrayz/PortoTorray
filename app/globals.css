@@ -41,6 +41,8 @@ body {
   margin: 0; background: var(--black); color: var(--text);
   font: 400 1.0625rem/1.6 var(--sans); font-stretch: 100%;
   -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; overflow-x: clip;
+  /* A long name or address breaks before it can widen the page. */
+  overflow-wrap: break-word;
 }
 h1, h2, h3, h4, p, ul, ol, dl, dd, figure { margin: 0; }
 ul, ol { padding: 0; list-style: none; }

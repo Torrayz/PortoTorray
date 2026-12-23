@@ -15,8 +15,8 @@
 .groups button > i { flex: none; width: 3px; height: 1.25rem; margin-inline: 0.6rem; background: var(--c); }
 .groups img { flex: none; width: 1.4rem; height: 1.4rem; filter: grayscale(1) brightness(1.5); transition: filter 0.25s; }
 .groups img:is([data-logo='github'], [data-logo='nextjs']) { filter: invert(1) grayscale(1); }
-.groups button:is(:hover, :focus-visible, [aria-pressed='true']) { color: var(--c); }
-.groups button:is(:hover, :focus-visible, [aria-pressed='true']) img:not([data-logo='github'], [data-logo='nextjs']) { filter: none; }
+.groups button:is(:hover, :focus-visible, [data-on]) { color: var(--c); }
+.groups button:is(:hover, :focus-visible, [data-on]) img:not([data-logo='github'], [data-logo='nextjs']) { filter: none; }
 .groups button:focus-visible { outline-offset: 1px; }
 .where { min-height: 3.2em; margin-top: 2.5rem; padding-inline: var(--edge); font-size: var(--t-lead); color: var(--soft); }
 .where a { color: var(--text); }

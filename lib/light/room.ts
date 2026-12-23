@@ -1,4 +1,4 @@
-import { COVER, HEAD, Program, freeTarget, makeTarget, type GL, type Target } from './gl';
+import { COVER, HEAD, Program, freeTarget, makeTarget, openLight, type GL, type Target } from './gl';
 
 /**
  * The room where the projects stand. Light comes through a wall of bright panes, passes through hazy air
@@ -85,9 +85,7 @@ export class Room {
   }
 
   static async create(canvas: HTMLCanvasElement) {
-    const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, powerPreference: 'high-performance' });
-    if (!gl?.getExtension('EXT_color_buffer_float')) throw new Error('WebGL2 dengan tekstur float tidak tersedia.');
-    const parallel = gl.getExtension('KHR_parallel_shader_compile'), made = new Room(gl, canvas), all = [made.room, made.show, made.hold];
+    const gl = openLight(canvas), parallel = gl.getExtension('KHR_parallel_shader_compile'), made = new Room(gl, canvas), all = [made.room, made.show, made.hold];
     gl.bindVertexArray(gl.createVertexArray());
     while (!all.every((p) => p.ready(parallel))) await new Promise((next) => setTimeout(next, 30));
     all.forEach((p) => p.verify());

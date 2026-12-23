@@ -9,7 +9,7 @@
 .sheets i:nth-child(2) { --c: rgb(0 245 0); transform: translate(calc(var(--off) * 2vw), calc(var(--off) * 34vh)) rotate(calc(var(--off) * 3deg)); }
 .sheets i:nth-child(3) { --c: rgb(0 0 247); transform: translate(calc(var(--off) * 14vw), calc(var(--off) * 24vh)) rotate(calc(var(--off) * 9deg)); }
 
-.body { padding: clamp(8rem, 13vw, 12rem) var(--edge) 0; }
+.body { padding: clamp(8rem, 13vw, 12rem) var(--edge) calc(var(--edge) * 0.9); }
 .head { display: grid; gap: 1.5rem; justify-items: start; }
 .head :global(.t1) { max-width: 13em; margin-left: -0.03em; }
 .head :global(.lead) { color: var(--ink-soft); max-width: 30em; }
@@ -17,7 +17,7 @@
 .write:hover { background: #27323a; }
 .foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1.5rem var(--gap); margin-top: clamp(5rem, 9vw, 9rem); color: var(--ink-soft); }
 .foot nav { display: flex; flex-wrap: wrap; gap: 0.75rem 1.75rem; color: var(--ink); }
-.mark { display: block; width: 100%; height: auto; margin-top: 1.6rem; margin-bottom: calc(var(--edge) * 0.9); color: var(--ink); }
+.mark { display: block; width: 100%; height: auto; margin-top: 1.6rem; color: var(--ink); }
 
 .body form { margin-top: 3.5rem; }
 

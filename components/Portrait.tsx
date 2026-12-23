@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, type ReactNode } from 'react';
+import { getImageProps } from 'next/image';
 import { clamp, isForced } from '@/lib/light/motion';
 import css from './Portrait.module.css';
 
@@ -74,12 +75,13 @@ export function Portrait({ children, alt }: { children: ReactNode; alt: string }
     return () => { end(); sight.disconnect(); observer.disconnect(); removeEventListener('scroll', wake); host.removeEventListener('pointermove', onMove); host.removeEventListener('pointerdown', onMove); };
   }, []);
 
+  const { props: picture } = getImageProps({ src: '/portrait.webp', width: 1200, height: 1800, alt, quality: 82, sizes: '(max-width: 54rem) 100vw, 46vw' });
   return (
     <section ref={root} className={css.root} id="tentang" aria-labelledby="tentang-judul">
       <div className={css.hold}>
         <canvas ref={canvas} aria-hidden="true" />
         {/* eslint-disable-next-line @next/next/no-img-element -- the same pixels are uploaded to the light renderer */}
-        <img ref={photo} src="/portrait.webp" width={1200} height={1800} alt={alt} decoding="async" />
+        <img ref={photo} {...picture} alt={alt} />
         <div className={css.text}>{children}</div>
       </div>
     </section>

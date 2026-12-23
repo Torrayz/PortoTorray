@@ -6,13 +6,13 @@
 .root [data-glow] { display: inline-block; }
 .bays {
   display: flex; gap: clamp(1rem, 3vw, 2.5rem); margin-top: 3.25rem; padding-inline: var(--edge);
-  overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--edge); scrollbar-width: none; overscroll-behavior-x: contain;
+  overflow: auto hidden; scroll-snap-type: x mandatory; scroll-padding-inline: var(--edge); scrollbar-width: none; overscroll-behavior-x: contain;
 }
 .bays::-webkit-scrollbar { display: none; }
 .bay { --wide: min(86vw, 44rem); position: relative; flex: none; display: flex; flex-direction: column; width: var(--wide); scroll-snap-align: start; }
 .pane { position: relative; z-index: 1; display: block; order: -1; }
 .pane > * { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: 0 0; }
-.spill { position: absolute; inset: auto 0; top: calc(var(--wide) * 0.625); height: calc(var(--wide) * 0.72); transform: perspective(46rem) rotateX(48deg); transform-origin: top; }
+.spill { position: absolute; inset: auto 0; top: calc(var(--wide) * 0.625); height: min(var(--wide) * 0.72, 10rem + var(--wide) * 0.2); transform: perspective(max(46rem, var(--wide) * 1.05)) rotateX(48deg); transform-origin: top; }
 .spill > * { height: 100%; }
 .label { position: relative; z-index: 1; margin-top: clamp(7.5rem, 38vw, 17rem); padding-right: 1.5rem; }
 .label :is(h2, h3) { font-size: clamp(1.9rem, 8vw, 3.2rem); font-weight: 300; font-stretch: 135%; letter-spacing: -0.04em; line-height: 1.04; }
@@ -20,7 +20,7 @@
 .label p { margin-top: 0.7rem; max-width: 26rem; color: var(--soft); }
 
 /* A single project has nothing to swipe to and takes the full width. */
-.single { overflow-x: clip; padding: 0 var(--edge) clamp(3rem, 8vw, 6rem); }
+.single { overflow: clip; padding: 0 var(--edge) clamp(3rem, 8vw, 6rem); }
 .single .bay { --wide: calc(100vw - 2 * var(--edge)); }
 
 /* With a mouse and room to walk: the same elements stand in a dark hall. Must match WALK in Hall.tsx. */

@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { profile } from '@/content/profile';
+import { lines, position } from '@/lib/spectrum';
 import { Wordmark } from './Wordmark';
 import css from './Nav.module.css';
 
@@ -33,7 +35,7 @@ export function Nav() {
     const onScroll = () => {
       const moved = scrollY - from;
       if (Math.abs(moved) < 12 && scrollY > 80) return;
-      setAway(moved > 0 && scrollY > innerHeight * 0.5); from = scrollY;
+      setAway(moved > 0 && scrollY > 80); from = scrollY;
     };
     addEventListener('scroll', onScroll, { passive: true });
     return () => removeEventListener('scroll', onScroll);
@@ -54,9 +56,11 @@ export function Nav() {
           <Wordmark className={css.menuMark} />
           <button type="button" onClick={() => setOpen(false)}>Tutup</button>
         </div>
+        <div className={css.light} aria-hidden="true">{lines.map(({ name, nm, color }) => <i key={name} style={{ '--at': position(nm), '--c': color }} />)}</div>
         <nav aria-label="Navigasi utama">
           {links.map(({ label, href }) => <Link key={href} href={href} aria-current={current(href)} onClick={() => setOpen(false)}>{label}</Link>)}
         </nav>
+        <p className={css.menuEnd}><span>{profile.location}</span><a className="link" href={profile.github} target="_blank" rel="noopener noreferrer">GitHub</a></p>
       </dialog>
     </header>
   );

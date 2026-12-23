@@ -1,4 +1,4 @@
-import { Follower, clamp, isSoftware, smooth } from './motion';
+import { Follower, clamp, smooth } from './motion';
 import { LightRenderer, type Quality } from './renderer';
 import { LAMP_REST, poseAt } from './scenes';
 
@@ -32,9 +32,8 @@ export class LightStage {
 
   async start() {
     try {
-      const renderer = await LightRenderer.create(this.canvas);
+      const renderer = await LightRenderer.create(this.canvas, this.options.force);
       if (this.closed) { renderer.dispose(); return; }
-      if (!this.options.force && isSoftware(renderer.gl)) { renderer.dispose(); throw new Error('Tidak ada akselerasi grafis.'); }
       this.renderer = renderer;
       this.canvas.addEventListener('webglcontextlost', this.lost);
       this.resize();

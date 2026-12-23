@@ -15,7 +15,7 @@ function Lines({ stack }: { stack: string[] }) {
 export function Pane({ project: { slug, image, stack }, sizes, alt = '', priority }: Look) {
   return (
     <ViewTransition name={`karya-${slug}`} share="morph" default="none">
-      {image ? <Image className={css.screen} src={image.src} alt={alt} width={image.width} height={image.height} sizes={sizes} priority={priority} quality={82} /> : <Lines stack={stack} />}
+      {image ? <Image className={css.screen} src={image.src} alt={alt} width={image.width} height={image.height} sizes={sizes} quality={82} {...(priority && { loading: 'eager', fetchPriority: 'high' })} /> : <Lines stack={stack} />}
     </ViewTransition>
   );
 }

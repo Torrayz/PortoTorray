@@ -1,4 +1,4 @@
-import { COVER, HEAD, Program, freeTarget, makeTarget, type GL, type Target } from './gl';
+import { COVER, HEAD, Program, freeTarget, makeTarget, openLight, type GL, type Target } from './gl';
 
 /**
  * A portrait made of light on the floor of a pool. The photo is cut into small packets of light;
@@ -66,9 +66,7 @@ export class Caustic {
   }
 
   static async create(canvas: HTMLCanvasElement, image: HTMLImageElement, coarse: boolean) {
-    const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, powerPreference: 'high-performance' });
-    if (!gl?.getExtension('EXT_color_buffer_float')) throw new Error('WebGL2 dengan tekstur float tidak tersedia.');
-    const parallel = gl.getExtension('KHR_parallel_shader_compile'), caustic = new Caustic(gl, canvas, coarse);
+    const gl = openLight(canvas), parallel = gl.getExtension('KHR_parallel_shader_compile'), caustic = new Caustic(gl, canvas, coarse);
     gl.bindVertexArray(gl.createVertexArray());
     await image.decode();
     caustic.photo = gl.createTexture()!;

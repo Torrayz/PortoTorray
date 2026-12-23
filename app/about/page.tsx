@@ -24,7 +24,7 @@ export default function About() {
     <Page>
       <main id="isi">
         <header className={css.head}>
-          <div className={css.photo}><Image src="/portrait.webp" width={1200} height={1800} alt={`Potret hitam putih ${profile.name} mengenakan jaket kulit`} sizes="(min-width: 60rem) 46vw, 100vw" priority quality={82} /></div>
+          <div className={css.photo}><Image src="/portrait.webp" width={1200} height={1800} alt={`Potret hitam putih ${profile.name} mengenakan jaket kulit`} sizes="(min-width: 60rem) 46vw, 100vw" loading="eager" fetchPriority="high" quality={82} /></div>
           <div className={css.intro}>
             <h1 className="t1">{profile.name}</h1>
             <p className={css.first}>Saya biasa dipanggil {profile.nickname}. Saya mengerjakan aplikasi web dan fitur AI, dari tampilan sampai server yang menjalankannya.</p>

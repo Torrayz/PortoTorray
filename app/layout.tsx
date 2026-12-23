@@ -6,7 +6,7 @@ import { profile } from '@/content/profile';
 import { site } from '@/content/site';
 import './globals.css';
 
-const sans = TikTok_Sans({ subsets: ['latin'], axes: ['wdth'], variable: '--sans', display: 'swap', adjustFontFallback: false });
+const sans = TikTok_Sans({ subsets: ['latin'], axes: ['wdth'], variable: '--sans', display: 'swap', fallback: ['Sans early', 'system-ui', 'sans-serif'] });
 const title = `${profile.name} (${profile.nickname}), ${profile.role}`;
 
 export const metadata: Metadata = {

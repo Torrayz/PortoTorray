@@ -1,4 +1,4 @@
-import { COVER, Program, freeTarget, makeTarget, type GL, type Target } from './gl';
+import { COVER, Program, freeTarget, makeTarget, openLight, type GL, type Target } from './gl';
 import { BLEND, EMIT, RAYS_F, RAYS_V, SCENE, TRACE } from './transport';
 import { GLASS, PRINT, SETTLE, TABLE } from './camera';
 
@@ -95,11 +95,8 @@ export class LightRenderer {
   }
 
   /** Resolves once the shaders are compiled. Rejects when the device cannot run this at all. */
-  static async create(canvas: HTMLCanvasElement, options: WebGLContextAttributes = {}) {
-    const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance', ...options });
-    if (!gl) throw new Error('WebGL2 tidak tersedia.');
-    if (!gl.getExtension('EXT_color_buffer_float')) throw new Error('Tekstur float tidak tersedia.');
-    const parallel = gl.getExtension('KHR_parallel_shader_compile');
+  static async create(canvas: HTMLCanvasElement, force?: boolean, options?: WebGLContextAttributes) {
+    const gl = openLight(canvas, force, options), parallel = gl.getExtension('KHR_parallel_shader_compile');
     const renderer = new LightRenderer(canvas, gl);
     gl.bindVertexArray(gl.createVertexArray());
     const all = Object.values(renderer.programs);

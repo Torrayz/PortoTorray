@@ -28,16 +28,18 @@
 }
 
 /* Arial, stretched to the measures of TikTok Sans (normal and wide), so nothing moves when the real font arrives. */
-@font-face { font-family: 'Sans early'; src: local('Arial'), local('Liberation Sans'); size-adjust: 104.4%; ascent-override: 95.8%; descent-override: 28.7%; line-gap-override: 0%; }
-@font-face { font-family: 'Sans early wide'; src: local('Arial'), local('Liberation Sans'); size-adjust: 122.9%; ascent-override: 81.4%; descent-override: 24.4%; line-gap-override: 0%; }
+@font-face { font-family: 'Sans early'; font-stretch: 100%; src: local('Arial'), local('Liberation Sans'); size-adjust: 104.4%; ascent-override: 95.8%; descent-override: 28.7%; line-gap-override: 0%; }
+@font-face { font-family: 'Sans early'; font-stretch: 135%; src: local('Arial'), local('Liberation Sans'); size-adjust: 122.9%; ascent-override: 81.4%; descent-override: 24.4%; line-gap-override: 0%; }
 
 *, *::before, *::after { box-sizing: border-box; }
 html { background: var(--black); color-scheme: dark; -webkit-text-size-adjust: 100%; scroll-padding-top: 5.5rem; }
+/* Full-screen scenes start at the very top; other targets stay clear of the navigation. */
+#keahlian, #tentang, #karya { scroll-margin-top: -5.5rem; }
 /* On large monitors everything grows a little, so a page never looks lost. */
 @media (min-width: 112.5rem) { html { font-size: calc(100% + (100vw - 1800px) * 0.0062); } }
 body {
   margin: 0; background: var(--black); color: var(--text);
-  font: 400 1.0625rem/1.6 var(--sans), 'Sans early', system-ui, sans-serif; font-stretch: 100%;
+  font: 400 1.0625rem/1.6 var(--sans); font-stretch: 100%;
   -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; overflow-x: clip;
 }
 h1, h2, h3, h4, p, ul, ol, dl, dd, figure { margin: 0; }
@@ -54,7 +56,7 @@ h1, h2, h3 { font-weight: 300; text-wrap: balance; }
 [tabindex='-1']:focus { outline: none; }
 
 /* The wide light cut is the voice of the site; running text stays at normal width. */
-.giant, .t1, .t2 { font-family: var(--sans), 'Sans early wide', system-ui, sans-serif; font-weight: 300; font-stretch: 135%; letter-spacing: -0.035em; line-height: 1.02; }
+.giant, .t1, .t2 { font-weight: 300; font-stretch: 135%; letter-spacing: -0.035em; line-height: 1.02; }
 .giant { font-size: var(--t-giant); letter-spacing: -0.05em; line-height: 0.94; }
 .t1 { font-size: var(--t-1); }
 .t2 { font-size: var(--t-2); line-height: 1.08; }

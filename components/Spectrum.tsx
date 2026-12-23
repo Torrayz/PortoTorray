@@ -8,13 +8,14 @@ import css from './Spectrum.module.css';
 
 type Use = { slug: string; name: string };
 
-/** All technologies as one emission spectrum. Pointing at a name lights its line and shows where it is used. */
+/** All technologies as one emission spectrum. Pointing at a name lights its line and shows where it is used; a click keeps it lit, so the links below stay put. */
 export function Spectrum({ uses }: { uses: Record<string, Use[]> }) {
-  const [active, setActive] = useState<string | null>(null);
+  const [near, setNear] = useState<string | null>(null), [kept, setKept] = useState<string | null>(null);
+  const active = kept ?? near;
   const chosen = lines.find((l) => l.name === active), shown = chosen ? uses[chosen.name] ?? [] : [];
 
   return (
-    <section className={css.root} aria-labelledby="teknologi" onPointerLeave={() => setActive(null)}>
+    <section className={css.root} aria-labelledby="teknologi" onPointerLeave={() => setNear(null)}>
       <div className={css.head}>
         <h2 id="teknologi" className="t1">Spektrum kerja saya</h2>
         <p className="lead">Setiap teknologi punya satu garis. Merah untuk yang dilihat pengunjung, ungu untuk AI, dan di antaranya semua yang menghubungkan keduanya. Makin tebal garisnya, makin banyak proyek yang memakainya.</p>
@@ -32,9 +33,9 @@ export function Spectrum({ uses }: { uses: Record<string, Use[]> }) {
               {lines.filter((l) => l.band === band.id).map((line) => (
                 <li key={line.name}>
                   <button
-                    type="button" style={{ '--c': line.color }} aria-pressed={line.name === active}
-                    onPointerEnter={(e) => { if (e.pointerType === 'mouse') setActive(line.name); }} onFocus={() => setActive(line.name)}
-                    onClick={() => setActive(line.name)}
+                    type="button" style={{ '--c': line.color }} aria-pressed={line.name === kept} data-on={line.name === active || undefined}
+                    onPointerEnter={(e) => { if (e.pointerType === 'mouse') setNear(line.name); }} onFocus={() => setNear(line.name)}
+                    onClick={() => setKept(line.name === kept ? null : line.name)}
                   >
                     {line.logo ? <Image src={`/skill-logos/${line.logo}.svg`} alt="" width={22} height={22} data-logo={line.logo} /> : <i aria-hidden="true" />}
                     {line.name}

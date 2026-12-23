@@ -1,5 +1,15 @@
+import { isForced, isSoftware } from './motion';
+
 /** Small WebGL2 helpers: only what the light renderer needs. */
 export type GL = WebGL2RenderingContext;
+
+/** Opens a canvas for drawing light. Fails before anything is compiled when the device has no graphics card for it. */
+export function openLight(canvas: HTMLCanvasElement, force = isForced(), options: WebGLContextAttributes = {}): GL {
+  const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance', ...options });
+  if (!gl?.getExtension('EXT_color_buffer_float')) throw new Error('WebGL2 dengan tekstur float tidak tersedia.');
+  if (!force && isSoftware(gl)) { gl.getExtension('WEBGL_lose_context')?.loseContext(); throw new Error('Tidak ada akselerasi grafis.'); }
+  return gl;
+}
 
 /** One triangle that covers the whole target. */
 export const COVER = `#version 300 es

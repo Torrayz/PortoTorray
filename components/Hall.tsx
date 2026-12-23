@@ -1,7 +1,7 @@
 'use client';
 
 import { useLayoutEffect, useRef, type CSSProperties, type ReactNode } from 'react';
-import { Follower, clamp, isForced, isSoftware, mix } from '@/lib/light/motion';
+import { Follower, clamp, isForced, mix } from '@/lib/light/motion';
 import type { Room, View } from '@/lib/light/room';
 import { measure, paintWall } from '@/lib/light/wall';
 import css from './Hall.module.css';
@@ -97,7 +97,7 @@ export function Hall({ children, front, className, id, labelledBy, length, stops
       asked = true;
       try {
         const made = await (await import('@/lib/light/room')).Room.create(view);
-        if (closed || (!force && isSoftware(made.gl))) { made.dispose(); return; }
+        if (closed) { made.dispose(); return; }
         const wall = await paintWall(scene, unit, length, HEIGHT, made.widest);
         if (closed) { made.dispose(); return; }
         made.setWall(wall, [length, HEIGHT]); room = made; view.addEventListener('webglcontextlost', dark); size(); host.dataset.light = 'on';

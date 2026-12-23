@@ -7,6 +7,7 @@ import { Opening } from '@/components/Opening';
 import { Page } from '@/components/Page';
 import { Path } from '@/components/Path';
 import { Strip } from '@/components/Strip';
+import { share } from '@/content/site';
 import { getProject, nextProject, projects } from '@/lib/projects';
 import css from './page.module.css';
 
@@ -21,7 +22,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { name, summary, slug, image } = project;
   return {
     title: name, description: summary, alternates: { canonical: `/projects/${slug}` },
-    openGraph: { title: `${name} | Torrayz`, description: summary, url: `/projects/${slug}`, type: 'article', ...(image && { images: [{ url: image.src, width: image.width, height: image.height, alt: image.alt }] }) },
+    openGraph: { ...share, title: `${name} | Torrayz`, description: summary, url: `/projects/${slug}`, type: 'article', ...(image && { images: [{ url: image.src, width: image.width, height: image.height, alt: image.alt }] }) },
   };
 }
 

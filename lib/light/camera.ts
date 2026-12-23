@@ -97,12 +97,12 @@ vec3 release(vec3 c) { return c / max(1.0 - max(c.r, max(c.g, c.b)), 1e-3); }
 void main() {
   ivec2 c = ivec2(gl_FragCoord.xy), last = textureSize(uNow, 0) - 1; vec3 now = tame(texelFetch(uNow, c, 0).rgb), old = tame(texelFetch(uPrev, c, 0).rgb);
   if (uMoving > 0.5) {
+    vec3 low = vec3(1.0), high = vec3(0.0);
+    for (int y = -1; y < 2; y++) for (int x = -1; x < 2; x++) if (x != 0 || y != 0) { vec3 n = tame(texelFetch(uNow, clamp(c + ivec2(x, y), ivec2(0), last), 0).rgb); low = min(low, n); high = max(high, n); }
+    now = min(now, high); // a lone bright dot is an edge of the glass that only one sample caught
+    low = min(low, now);
     vec3 w = uToPlane * vec3(uv * 2.0 - 1.0, 1.0), s = uOldPlane * w; vec2 q = s.xy / s.z * 0.5 + 0.5;
-    if (w.z > 0.0 && s.z > 0.0 && all(greaterThan(q, vec2(0.0))) && all(lessThan(q, vec2(1.0)))) {
-      vec3 low = now, high = now;
-      for (int y = -1; y < 2; y++) for (int x = -1; x < 2; x++) { vec3 n = tame(texelFetch(uNow, clamp(c + ivec2(x, y), ivec2(0), last), 0).rgb); low = min(low, n); high = max(high, n); }
-      old = clamp(tame(textureLod(uPrev, q, 0.0).rgb), low, high);
-    } else old = now;
+    old = w.z > 0.0 && s.z > 0.0 && all(greaterThan(q, vec2(0.0))) && all(lessThan(q, vec2(1.0))) ? clamp(tame(textureLod(uPrev, q, 0.0).rgb), low, high) : now;
   }
   o = vec4(release(mix(old, now, uMix)), 1.0);
 }`;

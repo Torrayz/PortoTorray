@@ -124,6 +124,8 @@ in vec2 uv; out vec4 o; uniform sampler2D uPrev, uNow; uniform mat3 uToTable, uO
 void main() {
   vec3 w = uToTable * vec3(uv * 2.0 - 1.0, 1.0), s = uOldScreen * w; vec2 q = s.xy / s.z * 0.5 + 0.5;
   vec3 now = textureLod(uNow, uv, 0.0).rgb;
-  bool known = w.z > 0.0 && s.z > 0.0 && all(greaterThan(q, vec2(0.0))) && all(lessThan(q, vec2(1.0)));
-  o = vec4(known ? mix(textureLod(uPrev, q, 0.0).rgb, now, uMix) : now, 1.0);
+  // Old light is only known inside the previous picture. It thins out towards that edge, wider when the camera moves faster, so it never ends in a straight cut.
+  float edge = min(min(q.x, 1.0 - q.x), min(q.y, 1.0 - q.y)), moved = max(length(q - uv) - 0.001, 0.0);
+  float known = w.z > 0.0 && s.z > 0.0 ? smoothstep(0.0, moved * 6.0 + 1e-5, edge) : 0.0;
+  o = vec4(mix(now, textureLod(uPrev, q, 0.0).rgb, (1.0 - uMix) * known), 1.0);
 }`;

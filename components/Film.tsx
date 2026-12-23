@@ -21,7 +21,10 @@ export function Film({ children }: { children: ReactNode }) {
   useEffect(() => {
     const host = root.current!, stops = Array.from(host.querySelectorAll<HTMLElement>('[data-stop]'));
     const force = isForced();
-    let stage: import('@/lib/light/stage').LightStage | undefined, closed = false, frame = 0;
+    let stage: import('@/lib/light/stage').LightStage | undefined, closed = false, frame = 0, live = false, wanted = 0;
+
+    // The text of a stop shows as far as the camera has come. With still images there is no camera, so it goes by the page.
+    const show = (progress: number) => stops.forEach((el, i) => el.style.setProperty('--near', String(Math.max(0, 1 - Math.max(0, Math.abs(progress - i) - 0.06) * 2.6).toFixed(3))));
 
     // Where the reader is: 0 at the opening, 1 to 4 while a skill is held on screen, fractions in between.
     const read = () => {
@@ -37,9 +40,10 @@ export function Film({ children }: { children: ReactNode }) {
         if (y > at[i - 1].to) progress = i - 1 + (y - at[i - 1].to) / (at[i].from - at[i - 1].to);
         break;
       }
+      wanted = progress;
       stage?.setProgress(progress);
       setStop(Math.round(progress));
-      stops.forEach((el, i) => el.style.setProperty('--near', String(Math.max(0, 1 - Math.max(0, Math.abs(progress - i) - 0.06) * 2.6).toFixed(3))));
+      if (!live) show(progress);
     };
     const onScroll = () => { frame ||= requestAnimationFrame(read); };
     read();
@@ -76,9 +80,9 @@ export function Film({ children }: { children: ReactNode }) {
       void import('@/lib/light/stage').then(({ LightStage }) => {
         if (closed) return;
         stage = new LightStage(canvas.current!, {
-          opening, force,
-          onLive: () => { setMode('live'); visit.note(SEEN); },
-          onFail: () => setMode('still'),
+          opening, force, onTravel: show,
+          onLive: () => { live = true; setMode('live'); visit.note(SEEN); },
+          onFail: () => { live = false; show(wanted); setMode('still'); },
         });
         read();
         void stage.start();

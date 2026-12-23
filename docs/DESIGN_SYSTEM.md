@@ -8,15 +8,15 @@ The signature interaction: **the visitor's pointer is the lamp.** Moving it turn
 
 | Part | Files | What it does |
 | --- | --- | --- |
-| Glass word and four skills | `components/Film`, `lib/light/{stage,scenes,renderer,transport,camera,glyphs,gl}.ts` | Traces light through the letters of TORRAYZ in WebGL2, with a different refraction for every wavelength. `scenes.ts` holds the camera and lamp for the word and for O, A, Y and Z. |
+| Glass word and four skills | `components/Film`, `lib/light/{stage,scenes,renderer,transport,camera,glyphs,gl}.ts` | Traces light through the letters of TORRAYZ in WebGL2, with a different refraction for every wavelength. `scenes.ts` holds the camera and lamp for the word and for O, A, Y and Z. The text of a skill appears as the camera arrives. |
 | Portrait | `components/Portrait`, `lib/light/caustic.ts` | Scattered light gathers into the real photograph while the page scrolls. The last state is the untouched photo. |
 | Project hall | `components/Hall`, `lib/light/{room,wall}.ts` | A dark room. Children are ordinary HTML in a 3D scene; WebGL works out the light they throw through haze onto the floor. Used by `Gallery`, `Opening` and `NextProject`. |
 | Ray diagrams | `components/Path` | Steps as sheets of glass. What a step turns away leaves the beam as an orange ray. CSS only. |
-| Spectra | `components/{Spectrum,Strip,Index,Pane}`, `lib/spectrum.ts` | Every technology is one line. Red is what visitors see, violet is AI. |
+| Spectra | `components/{Spectrum,Strip,Index,Pane}`, `lib/spectrum.ts` | Every technology is one line. Red is what visitors see, violet is AI. On the home page the band can be played: the line nearest to the pointer or finger lights up and names itself. |
 | Closing | `components/{Closing,Sheets}` | Three sheets of light slide together into white paper with the contact form. The edge keeps the red, orange and yellow a prism shows between dark and light. |
 | Navigation | `components/Nav` | Light letters over the dark, dark letters over the paper. It leaves while the visitor reads down and returns on the way up. |
 
-Rendering stops as soon as nothing moves, so a page at rest costs nothing.
+Rendering stops as soon as nothing moves, so a page at rest costs nothing. While things move, every frame builds on the one before. How long old light stays is set in seconds, not in frames, and light that has moved on is replaced at once, so slow devices show no trails (`stage.ts`, `moved` in `renderer.ts`).
 
 ## Tokens
 All in `app/globals.css`.
@@ -26,7 +26,7 @@ All in `app/globals.css`.
 - **Space.** `--edge`, `--gap` and `--section` scale with the screen.
 - **Motion.** `--out` for things that arrive, `--in-out` for things that travel. Movement follows the scroll or the pointer; nothing loops.
 
-Rules that keep it from looking like a template: no cards, no rounded boxes, no labels above headings, no section numbers, no gradient text. Text always has at least 4.5:1 contrast.
+Rules that keep it from looking like a template: no cards, no rounded boxes, no labels above headings, no section numbers, no gradient text. Text always has at least 4.5:1 contrast; a line's colour is lightened before it is used for words.
 
 ## Projects
 All project content is in `lib/projects.ts`. No project is featured; the order in the file is the order on the site.

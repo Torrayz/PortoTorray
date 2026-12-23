@@ -3,7 +3,7 @@ import { TikTok_Sans } from 'next/font/google';
 import { Nav } from '@/components/Nav';
 import { SmoothScroll } from '@/components/SmoothScroll';
 import { profile } from '@/content/profile';
-import { site } from '@/content/site';
+import { share, site } from '@/content/site';
 import './globals.css';
 
 const sans = TikTok_Sans({ subsets: ['latin'], axes: ['wdth'], variable: '--sans', display: 'swap', fallback: ['Sans early', 'system-ui', 'sans-serif'] });
@@ -15,8 +15,9 @@ export const metadata: Metadata = {
   description: profile.headline,
   authors: [{ name: profile.name, url: profile.github }],
   keywords: [profile.name, profile.nickname, 'AI Application Engineer', 'LLM Integration', 'Full-Stack Engineer', 'Next.js', 'TypeScript', 'Python', 'Tangerang'],
-  openGraph: { title, description: profile.headline, url: '/', siteName: 'Torrayz', locale: 'id_ID', type: 'website' },
-  twitter: { card: 'summary_large_image', title, description: profile.headline },
+  // Title and description of a shared link come from the page itself.
+  openGraph: { ...share, type: 'website' },
+  twitter: { card: 'summary_large_image' },
   robots: { index: true, follow: true },
 };
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#040607', colorScheme: 'dark' };

@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Closing } from '@/components/Closing';
 import { Film } from '@/components/Film';
@@ -9,9 +10,24 @@ import { Portrait } from '@/components/Portrait';
 import { Skills } from '@/components/Skills';
 import { Spectrum } from '@/components/Spectrum';
 import { profile } from '@/content/profile';
+import { site } from '@/content/site';
 import { projects } from '@/lib/projects';
 import { linesOf } from '@/lib/spectrum';
 import css from './page.module.css';
+
+export const metadata: Metadata = { alternates: { canonical: '/' } };
+
+/** Tells search engines who this site is about, with nothing the pages do not say themselves. */
+const [city, region] = profile.location.split(', ');
+const person = JSON.stringify({
+  '@context': 'https://schema.org', '@type': 'Person',
+  name: profile.name, alternateName: profile.nickname, jobTitle: profile.role, description: profile.headline,
+  url: site.origin, image: `${site.origin}/portrait.webp`, sameAs: [profile.github],
+  address: { '@type': 'PostalAddress', addressLocality: city, addressRegion: region, addressCountry: 'ID' },
+  worksFor: { '@type': 'Organization', name: profile.company },
+  affiliation: { '@type': 'CollegeOrUniversity', name: 'Universitas Pamulang' },
+  knowsAbout: profile.expertise.flatMap(({ tools }) => tools),
+}).replaceAll('<', '\\u003c');
 
 /** Which projects use a technology, keyed by its name in the spectrum. */
 const uses: Record<string, { slug: string; name: string }[]> = {};
@@ -20,6 +36,7 @@ for (const { slug, name, stack } of projects) for (const line of linesOf(stack))
 export default function Home() {
   return (
     <Page>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: person }} />
       <main id="isi">
         <Film>
           <Hero />

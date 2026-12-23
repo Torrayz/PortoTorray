@@ -2,6 +2,8 @@
 
 Portfolio of **Tri Puji Antoro (Torrayz)**, Full-Stack & AI Application Engineer. The site is built around light: it passes through glass letters, falls from project screens onto a floor, and adds up to white at the end of every page. The visitor's pointer is the lamp. See [Design system](docs/DESIGN_SYSTEM.md).
 
+![The word TORRAYZ in glass; seven beams pass through it and the letter A splits one into a spectrum](app/opengraph-image.jpg)
+
 ## Stack
 Next.js 16 App Router, React 19 with view transitions, TypeScript, CSS Modules, WebGL2 without a 3D library, Lenis for eased scrolling, Supabase PostgreSQL/Auth/Storage, GitHub public REST API.
 

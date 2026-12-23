@@ -1,12 +1,22 @@
 .root { position: relative; padding-block: var(--section) clamp(5rem, 9vw, 8rem); }
 .head { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(16rem, 1fr); align-items: end; gap: var(--gap) 4vw; padding-inline: var(--edge); }
 
-.band { position: relative; height: clamp(13rem, 25vw, 25rem); margin-top: clamp(3rem, 6vw, 5.5rem); overflow: clip; mask-image: linear-gradient(transparent, #000 16%, #000 78%, transparent); }
-.band i { position: absolute; inset-block: 0; left: calc(var(--x) * 100%); width: calc(2px + var(--n) * 1.6px); margin-left: calc(-1px - var(--n) * 0.8px); background: var(--c); opacity: calc(0.62 + min(var(--n), 2) * 0.19); transition: opacity 0.35s, transform 0.7s var(--out); }
-.band i::after { content: ''; position: absolute; inset: 0 calc(-1rem - var(--n) * 0.45rem); background: linear-gradient(90deg, transparent, var(--c), transparent); opacity: calc(0.12 + var(--n) * 0.035); transition: opacity 0.35s, transform 0.7s var(--out); }
-.band[data-active] i { opacity: 0.2; }
-.band[data-active] i[data-on] { opacity: 1; transform: scaleX(2); }
-.band[data-active] i[data-on]::after { opacity: 0.4; transform: scaleX(2.4); }
+/* A line's colour, light enough to read as text. */
+.band span, .groups button { --word: color-mix(in srgb, var(--c) 84%, #fff); }
+
+.band { position: relative; margin-top: clamp(3rem, 6vw, 5.5rem); cursor: pointer; touch-action: pan-y; user-select: none; }
+.lines { position: relative; height: clamp(13rem, 25vw, 25rem); overflow: clip; mask-image: linear-gradient(transparent, #000 16%, #000 78%, transparent); }
+.lines i { position: absolute; inset-block: 0; left: calc(var(--x) * 100%); width: calc(2px + var(--n) * 1.6px); margin-left: calc(-1px - var(--n) * 0.8px); background: var(--c); opacity: calc(0.62 + min(var(--n), 2) * 0.19); transition: opacity 0.35s, transform 0.7s var(--out); }
+.lines i::after { content: ''; position: absolute; inset: 0 calc(-1rem - var(--n) * 0.45rem); background: linear-gradient(90deg, transparent, var(--c), transparent); opacity: calc(0.12 + var(--n) * 0.035); transition: opacity 0.35s, transform 0.7s var(--out); }
+.lines[data-active] i { opacity: 0.2; }
+.lines[data-active] i[data-on] { opacity: 1; transform: scaleX(2); }
+.lines[data-active] i[data-on]::after { opacity: 0.4; transform: scaleX(2.4); }
+/* The name slides along to the lit line; at both ends it stays inside the page. */
+.band span {
+  position: absolute; top: 100%; left: calc(var(--x) * 100%); transform: translateX(calc(var(--x) * -100%)); white-space: nowrap; font-size: 1.0625rem; line-height: 1.2; color: var(--word);
+  transition: left 0.45s var(--out), transform 0.45s var(--out), color 0.35s; animation: named 0.3s;
+}
+@keyframes named { from { opacity: 0; } }
 
 .groups { display: grid; grid-template-columns: 1.3fr 1fr 1fr 1.35fr 0.9fr; gap: 2.5rem var(--gap); padding: 2.75rem var(--edge) 0; }
 .groups h3 { font-size: var(--t-small); font-weight: 400; color: var(--faint); }
@@ -15,7 +25,7 @@
 .groups button > i { flex: none; width: 3px; height: 1.25rem; margin-inline: 0.6rem; background: var(--c); }
 .groups img { flex: none; width: 1.4rem; height: 1.4rem; filter: grayscale(1) brightness(1.5); transition: filter 0.25s; }
 .groups img:is([data-logo='github'], [data-logo='nextjs']) { filter: invert(1) grayscale(1); }
-.groups button:is(:hover, :focus-visible, [data-on]) { color: var(--c); }
+.groups button:is(:hover, :focus-visible, [data-on]) { color: var(--word); }
 .groups button:is(:hover, :focus-visible, [data-on]) img:not([data-logo='github'], [data-logo='nextjs']) { filter: none; }
 .groups button:focus-visible { outline-offset: 1px; }
 .where { min-height: 3.2em; margin-top: 2.5rem; padding-inline: var(--edge); font-size: var(--t-lead); color: var(--soft); }

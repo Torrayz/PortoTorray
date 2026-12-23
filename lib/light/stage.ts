@@ -7,6 +7,8 @@ type Options = {
   opening: boolean;
   /** Keep rendering on slow or software graphics; used for tests and for making the still images. */
   force?: boolean;
+  /** Where the camera is now, while it travels; it arrives a little after the page. */
+  onTravel: (progress: number) => void;
   onLive: () => void;
   onFail: (reason: string) => void;
 };
@@ -72,6 +74,9 @@ export class LightStage {
     this.last = now;
 
     const turned = this.lamp.step(dt), travelled = this.progress.step(dt);
+    if (travelled) this.options.onTravel(this.progress.now);
+    // What was drawn before fades within a fixed time, whatever the frame rate.
+    const replaced = (seconds: number) => 1 - Math.exp(-dt / seconds);
     const pose = poseAt(this.progress.now, this.lamp.now, canvas.width / canvas.height);
     if (this.opening) {
       this.clock += dt;
@@ -84,7 +89,7 @@ export class LightStage {
     }
     const moving = turned || travelled || this.opening;
     this.rest = moving ? 0 : this.rest + 1;
-    renderer.render(pose, { still: !moving, follow: travelled ? 0.5 : 0.3, passes: this.fresh ? 5 : 1 });
+    renderer.render(pose, { still: !moving, light: replaced(travelled ? 0.024 : 0.047), view: replaced(0.108), passes: this.fresh ? 5 : 1 });
     this.fresh = false;
     if (this.rest < REST_FRAMES) this.raf = requestAnimationFrame(this.tick);
   };

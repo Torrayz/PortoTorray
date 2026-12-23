@@ -83,7 +83,7 @@ export class LightRenderer {
   private readonly white = whitePoint(LAMP);
   private scene?: Target; private batch?: Target; private view?: Target;
   private light: Target[] = []; private rays: Target[] = []; private still: Target[] = [];
-  private oldScreen?: Float32Array; private oldMiddle?: Float32Array; private bakedFor = ''; private frameNo = 0; private lightFrames = 0; private viewFrames = 0;
+  private oldScreen?: Float32Array; private oldMiddle?: Float32Array; private oldBeam?: Beam; private bakedFor = ''; private frameNo = 0; private lightFrames = 0; private viewFrames = 0;
 
   private constructor(readonly canvas: HTMLCanvasElement, gl: GL) {
     this.gl = gl;
@@ -149,11 +149,19 @@ export class LightRenderer {
     return [left, low, Math.max(px(x1, width) - left, 0), Math.max(px(y1, height) - low, 0)] as const;
   }
 
+  /** How far the light moved since the last frame, measured in widths of one beam. */
+  private moved({ aim, angle, half, lines }: Beam) {
+    const old = this.oldBeam; if (!old) return 0;
+    const across = Math.abs((aim[0] - old.aim[0]) * Math.sin(angle) - (aim[1] - old.aim[1]) * Math.cos(angle));
+    return (across + 1.5 * Math.abs(angle - old.angle) + half * Math.abs(1 - old.lines[0] / lines[0])) / lines[1];
+  }
+
   /**
    * Draws one frame. `still` averages with what is already there, so a resting picture becomes clean;
-   * otherwise `follow` (0-1) says how quickly old light is replaced.
+   * otherwise `light` and `view` (0-1) are the shares of the old light and of the old picture that this frame replaces.
+   * Light that has moved on is replaced at once: left in place it would stand beside the new light like a ghost.
    */
-  render(pose: Pose, { still = false, follow = 0.2, passes = 1 } = {}) {
+  render(pose: Pose, { still = false, light = 0.3, view = 0.15, passes = 1 } = {}) {
     if (!this.scene || !this.batch || !this.view || this.gl.isContextLost()) return;
     const { gl, programs: p, quality: q } = this, { width: w, height: h } = this.canvas;
     const c = camera(pose, w / h), box = this.box(pose, c), size = box ?? [0, 1e4, 0.01, 0.01] as [number, number, number, number];
@@ -164,7 +172,8 @@ export class LightRenderer {
       p.scene.use().f('uBox', ...size).vec4s('uLetter', pose.letters); this.cover(this.scene, q.scene[0], q.scene[1]); this.bakedFor = key;
     }
 
-    const { beam } = pose, dx = Math.cos(beam.angle), dy = Math.sin(beam.angle);
+    const { beam } = pose, dx = Math.cos(beam.angle), dy = Math.sin(beam.angle), fresh = Math.min(Math.max(light, this.moved(beam) * 1.6), 1);
+    this.oldBeam = { ...beam };
     for (let pass = 0; pass < passes; pass++) {
       p.emit.use().f('uBeam', beam.aim[0] - dx * LAMP_DISTANCE, beam.aim[1] - dy * LAMP_DISTANCE, dx, dy).f('uShape', beam.half, beam.spread).f('uLines', ...beam.lines).f('uGrid', q.grid).f('uFrame', this.frameNo % 4096);
       this.cover(this.rays[0], q.grid, q.grid);
@@ -181,7 +190,7 @@ export class LightRenderer {
         this.rays.reverse();
       }
       // Growing by a third makes old light fade with the third power of time: no ghosts of the picture before.
-      this.lightFrames = still ? this.lightFrames + 1 / 3 : Math.min(this.lightFrames + 1, 1 / follow);
+      this.lightFrames = still ? this.lightFrames + 1 / 3 : Math.min(this.lightFrames + 1, 1 / fresh);
       p.blend.use().tex('uPrev', 0, this.light[0].tex[0]).tex('uNow', 1, this.batch.tex[0]).mat3('uToTable', c.toTable).mat3('uOldScreen', this.oldScreen ?? c.toScreen).f('uMix', 1 / this.lightFrames);
       this.cover(this.light[1]); this.light.reverse(); this.oldScreen = c.toScreen; this.frameNo++;
     }
@@ -199,7 +208,7 @@ export class LightRenderer {
       common(p.glass).mat3('uCam', c.axes).f('uShift', ...pose.shift).f('uFocal', c.focal).f('uTint', 0.36, 0.13, 0.2).f('uGlass', ...GLASS_INDEX).f('uSheen', 0.5); this.cover(this.view);
       gl.disable(gl.SCISSOR_TEST);
     }
-    this.viewFrames = this.viewFrames < 1 ? 1 : still ? this.viewFrames + 1 / 3 : Math.min(this.viewFrames + 1, 7);
+    this.viewFrames = this.viewFrames < 1 ? 1 : still ? this.viewFrames + 1 / 3 : Math.min(this.viewFrames + 1, 1 / Math.max(view, fresh * fresh));
     p.settle.use().tex('uPrev', 0, this.still[0].tex[0]).tex('uNow', 1, this.view.tex[0]).f('uMix', 1 / this.viewFrames).f('uMoving', still ? 0 : 1)
       .mat3('uToPlane', invert(c.middle)).mat3('uOldPlane', this.oldMiddle ?? c.middle);
     this.cover(this.still[1]); this.still.reverse(); this.oldMiddle = c.middle;

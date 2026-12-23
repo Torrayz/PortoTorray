@@ -1,0 +1,13 @@
+.panes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: clamp(1rem, 2.4vw, 2.25rem); padding: 0 var(--edge) var(--section); }
+.panes li {
+  position: relative; display: flex; flex-direction: column; min-height: clamp(17rem, 34vw, 29rem); padding: 1.75rem; color: var(--soft);
+  background: linear-gradient(112deg, rgb(214 232 236 / 0.07), rgb(214 232 236 / 0.015) 38%, rgb(214 232 236 / 0.05) 72%, rgb(214 232 236 / 0.02));
+}
+/* Polished edges catch the light on one side only. */
+.panes li::before { content: ''; position: absolute; inset: 0; border: solid; border-width: 1px 0 0 1.5px; border-image: linear-gradient(135deg, rgb(226 240 244 / 0.75), rgb(226 240 244 / 0.12) 60%, transparent) 1; pointer-events: none; }
+.panes h2 { margin-bottom: 0.9rem; font-size: clamp(1.7rem, 2.6vw, 2.5rem); color: var(--text); }
+.panes p { max-width: 24em; }
+.state { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 1.5rem; margin-top: auto; padding-top: 2rem; }
+
+.panes li[data-lit] { color: var(--ink-soft); background: linear-gradient(112deg, #fff, var(--paper) 40%, #dfe7ea); box-shadow: 0 5rem 6rem -4rem rgb(226 240 244 / 0.28); }
+.panes li[data-lit] h2, .panes li[data-lit] a { color: var(--ink); }

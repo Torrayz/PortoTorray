@@ -1,26 +1,27 @@
 import type { PublicCredential } from '@/lib/supabase';
 import { profile } from '@/content/profile';
+import css from './Certificates.module.css';
 
-const formatDate = (date: string) =>
-  new Date(date + 'T00:00:00Z').toLocaleDateString('id-ID', { year: 'numeric', month: 'long', timeZone: 'UTC' });
+const date = (value: string) => new Date(value + 'T00:00:00Z').toLocaleDateString('id-ID', { year: 'numeric', month: 'long', timeZone: 'UTC' });
 
-/** Real records when there are any; otherwise the planned categories, clearly marked as unpublished. */
+/** Published certificates are lit panes. Until there are any, the planned ones stand there dark and say so. */
 export function Certificates({ items }: { items: PublicCredential[] }) {
   return (
-    <ul className="rows cert-rows">
+    <ul className={css.panes}>
       {items.length
-        ? items.map((c) => (
-          <li key={c.id}>
-            <h3>{c.title}</h3>
-            <p>{c.issuer}{c.summary && <><br />{c.summary}</>}</p>
-            <p>
-              {c.issued_on && formatDate(c.issued_on)}
-              {c.verification_url && <><br /><a className="link" href={c.verification_url} target="_blank" rel="noopener noreferrer">Lihat bukti</a></>}
+        ? items.map(({ id, title, issuer, summary, issued_on, verification_url }) => (
+          <li key={id} data-lit>
+            <h2 className="t2">{title}</h2>
+            <p>{issuer}</p>
+            {summary && <p>{summary}</p>}
+            <p className={css.state}>
+              {issued_on && date(issued_on)}
+              {verification_url && <a className="link" href={verification_url} target="_blank" rel="noopener noreferrer">Lihat bukti<span className="sr"> {title} (tab baru)</span></a>}
             </p>
           </li>
         ))
         : profile.certificates.map(({ name, detail }) => (
-          <li key={name}><h3>{name}</h3><p>{detail}</p><p>Belum dipublikasikan</p></li>
+          <li key={name}><h2 className="t2">{name}</h2><p>{detail}</p><p className={css.state}>Belum dipublikasikan</p></li>
         ))}
     </ul>
   );

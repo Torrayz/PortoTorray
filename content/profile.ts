@@ -11,42 +11,49 @@ export const profile = {
   company: 'CV. Prabaswara Gandar Prima',
   partner: 'Syahri Muladiyanto',
   education: 'S1 Teknik Informatika, Universitas Pamulang (UNPAM)',
-  /** One entry per layer of the 3D application on the home page, top to bottom. */
+  /** Shown on /about. Add years only when they are certain. */
+  experience: [
+    { role: 'Komisaris', place: 'CV. Prabaswara Gandar Prima', detail: 'Perusahaan ini saya bangun bersama saudara saya, Syahri Muladiyanto, yang menjabat Direktur. Platform webnya saya yang mengerjakan.' },
+    { role: 'Developer mandiri', place: 'Proyek pribadi', detail: 'Saya merancang dan mengerjakan aplikasi web, integrasi AI, dan eksperimen dari awal sampai bisa dipakai. Kodenya terbuka di GitHub.' },
+    { role: 'Mahasiswa S1 Teknik Informatika', place: 'Universitas Pamulang', detail: 'Masih saya tempuh sekarang, sambil meneliti machine learning terapan untuk skripsi.' },
+  ],
+  /** One entry per glass letter on the home page: O, A, Y and Z. `optics` says what that letter does with the light. */
   expertise: [
     {
       title: 'Aplikasi web',
       heading: 'Tampilan yang dipakai pelangganmu',
       summary: 'Toko online, ruang redaksi, atau dashboard dengan login untuk tiap peran. Nyaman dipakai di laptop maupun HP.',
-      logos: ['nextjs', 'react', 'typescript', 'php'],
-      also: 'Tailwind CSS, Laravel',
+      optics: 'Huruf O bekerja sebagai lensa: semua cahaya bertemu di satu titik, seperti halaman yang tahu tujuannya.',
+      tools: ['Next.js', 'React', 'TypeScript', 'Tailwind CSS'],
     },
     {
       title: 'Fitur AI',
       heading: 'AI yang mengerjakan tugas yang jelas',
       summary: 'Saya menghubungkan aplikasimu ke model bahasa, mengatur alur kerja agennya, dan mengarahkan permintaan ke model yang sesuai.',
-      logos: ['python', 'nodejs'],
-      also: 'LLM API, FastAPI, Random Forest',
+      optics: 'Huruf A bekerja sebagai prisma: satu permintaan masuk, lalu diurai ke jalur yang tepat.',
+      tools: ['Python', 'FastAPI', 'LLM API', 'Random Forest'],
     },
     {
       title: 'Backend dan data',
       heading: 'Data yang rapi dan terjaga',
       summary: 'Saya merancang database dan API-nya. Tiap pengguna hanya bisa membuka data yang menjadi haknya.',
-      logos: ['postgresql', 'supabase', 'go'],
-      also: 'Express, MySQL, SQL Server',
+      optics: 'Huruf Y membagi cahaya ke dua arah: tiap orang sampai ke datanya sendiri.',
+      tools: ['PostgreSQL', 'Supabase', 'Node.js', 'Go', 'Laravel'],
     },
     {
       title: 'Server dan otomatisasi',
       heading: 'Server yang menjalankan semuanya',
       summary: 'Saya menyiapkan server Linux, mengemas aplikasi dalam container, dan membuat pekerjaan rutin berjalan otomatis.',
-      logos: ['docker', 'archlinux', 'github'],
-      also: 'Nginx, PowerShell, GitHub Actions',
+      optics: 'Huruf Z memantulkan cahaya berkali-kali: pekerjaan rutin terus jalan tanpa disentuh.',
+      tools: ['Docker', 'Nginx', 'Arch Linux', 'PowerShell', 'GitHub Actions'],
     },
   ],
+  /** `stops` is what I hold back at that stage. */
   process: [
-    { title: 'Petakan alur data', detail: 'Saya mulai dari data yang masuk, siapa yang memakainya, dan bagian mana yang memang terbantu oleh AI.' },
-    { title: 'Tentukan batas AI', detail: 'Model bahasa dipakai untuk tugas yang cocok. Hak akses dan validasi data tetap diatur di backend.' },
-    { title: 'Buat prototipe', detail: 'Kamu bisa mencoba versi awalnya lebih dulu. Saya pakai asisten coding untuk mencoba ide, lalu meninjau kodenya.' },
-    { title: 'Uji sebelum rilis', detail: 'Saya periksa hasilnya saat data tidak lengkap dan saat API menolak permintaan atau terputus di tengah proses.' },
+    { at: 'Petakan alur data', does: 'Saya mulai dari data yang masuk, siapa yang memakainya, dan bagian mana yang memang terbantu oleh AI.' },
+    { at: 'Tentukan batas AI', does: 'Model bahasa dipakai untuk tugas yang cocok untuknya.', stops: 'Hak akses dan validasi data tetap diatur di backend, bukan oleh AI' },
+    { at: 'Buat prototipe', does: 'Kamu bisa mencoba versi awalnya lebih dulu. Saya pakai asisten coding untuk mencoba ide.', stops: 'Kode dari asisten saya tinjau dulu sebelum dipakai' },
+    { at: 'Uji sebelum rilis', does: 'Saya periksa hasilnya dalam keadaan yang tidak ideal, bukan hanya saat semuanya lancar.', stops: 'Data yang tidak lengkap dan API yang terputus diuji lebih dulu' },
   ],
   certificates: [
     { name: 'TOEFL', detail: 'Kemampuan bahasa Inggris' },

@@ -1,76 +1,80 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { Navbar } from '@/components/Navbar';
-import { Footer } from '@/components/Footer';
-import { fieldStyle } from '@/components/ProjectPanel';
-import { RequestFlow } from '@/components/RequestFlow';
-import { getLook, getProject, projects } from '@/lib/projects';
+import { Closing } from '@/components/Closing';
+import { NextProject } from '@/components/Gallery';
+import { Opening } from '@/components/Opening';
+import { Page } from '@/components/Page';
+import { Path } from '@/components/Path';
+import { Strip } from '@/components/Strip';
+import { getProject, nextProject, projects } from '@/lib/projects';
+import css from './page.module.css';
 
 type Params = { params: Promise<{ slug: string }> };
 
-const catalogue = [
-  ['oxford-classic', 'Oxford Classic'], ['air-lite', 'Air Lite'], ['derby-elite', 'Derby Elite'], ['canvas-low', 'Canvas Low'],
-];
-
-export function generateStaticParams() {
-  return projects.map(({ slug }) => ({ slug }));
-}
+export const dynamicParams = false;
+export const generateStaticParams = () => projects.map(({ slug }) => ({ slug }));
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const project = getProject((await params).slug);
-  return { title: project?.name ?? 'Proyek', description: project?.summary };
+  if (!project) return {};
+  const { name, summary, slug, image } = project;
+  return {
+    title: name, description: summary, alternates: { canonical: `/projects/${slug}` },
+    openGraph: { title: `${name} | Torrayz`, description: summary, url: `/projects/${slug}`, type: 'article', ...(image && { images: [{ url: image.src, width: image.width, height: image.height, alt: image.alt }] }) },
+  };
 }
 
-export default async function Detail({ params }: Params) {
+export default async function Case({ params }: Params) {
   const project = getProject((await params).slug);
   if (!project) notFound();
-  const { image } = getLook(project.slug);
-  const next = projects[(projects.indexOf(project) + 1) % projects.length];
+  const { problem, solution, path, decisions, detail, contribution, status, next, stack, category, year } = project;
   return (
-    <>
-      <div className={`case-top case-${project.slug}`} style={fieldStyle(project.slug)}>
-        <Navbar />
-        <header className="case-head">
-          <h1>{project.name}</h1>
-          <div>
-            <p className="case-line">{project.headline}</p>
-            <p>{project.stack.join(', ')}. {project.year}.</p>
-            <div className="actions">
-              {project.live && <a className="btn btn-field" href={project.live} target="_blank" rel="noopener noreferrer">Buka situs</a>}
-              <a className={project.live ? 'link' : 'btn btn-field'} href={project.repo} target="_blank" rel="noopener noreferrer">Kode di GitHub</a>
-            </div>
-          </div>
-        </header>
-        <div className="case-art">
-          {image
-            ? <Image src={image.src} width={image.width} height={image.height} alt={image.alt} sizes="100vw" priority />
-            : <RequestFlow />}
-        </div>
-      </div>
-      <main className="section case-body">
-        <section><h2>Tujuan</h2><p className="case-lead">{project.objective}</p></section>
-        <section>
-          <h2>Pengerjaan</h2>
-          <div>
-            <p>{project.contribution}</p>
-            <ul>{project.highlights.map((x) => <li key={x}>{x}</li>)}</ul>
-          </div>
+    <Page>
+      <main id="isi">
+        <Opening project={project} />
+
+        <section className={css.story} aria-label="Masalah dan solusi">
+          <h2 className="t3">Masalah</h2>
+          <p className={css.problem}>{problem}</p>
+          <h2 className="t3">Solusi</h2>
+          <p className={css.solution}>{solution}</p>
         </section>
-        {project.slug === 'stryde' && (
-          <div className="catalogue">
-            {catalogue.map(([file, name]) => (
-              <figure key={file}><Image src={`/work/stryde-${file}.webp`} width={900} height={900} alt="" sizes="(max-width: 800px) 50vw, 25vw" /><figcaption>{name}</figcaption></figure>
-            ))}
+
+        <section className={css.path} aria-labelledby="arsitektur">
+          <div className={css.pathHead}>
+            <h2 id="arsitektur" className="t1">{path.title}</h2>
+            <p className="lead">Garis putih adalah yang diteruskan. Garis yang jatuh adalah yang ditahan sistem.</p>
           </div>
+          <Path steps={path.steps} label={path.title} />
+        </section>
+
+        <section className={css.decisions} aria-labelledby="keputusan">
+          <h2 id="keputusan" className="t2">Keputusan teknis</h2>
+          <ul>
+            {decisions.map(({ title, detail: text }) => <li key={title}><h3 className="t3">{title}</h3><p>{text}</p></li>)}
+          </ul>
+        </section>
+
+        {detail && (
+          <figure className={css.detail}>
+            <Image src={detail.src} alt={detail.alt} width={detail.width} height={detail.height} sizes="(min-width: 60rem) 72vw, 100vw" quality={82} />
+            {detail.note && <figcaption>{detail.note}</figcaption>}
+          </figure>
         )}
-        <section><h2>Berikutnya</h2><ul>{project.nextSteps.map((x) => <li key={x}>{x}</li>)}</ul></section>
+
+        <section className={css.facts} aria-label="Ringkasan proyek">
+          <div><h2 className="t3">Yang saya kerjakan</h2><p>{contribution}</p></div>
+          <div><h2 className="t3">Keadaan sekarang</h2><p>{status}</p></div>
+          <div><h2 className="t3">Rencana berikutnya</h2><ul>{next.map((plan) => <li key={plan}>{plan}</li>)}</ul></div>
+          <div><h2 className="t3">Jenis dan tahun</h2><p>{category}, {year}</p></div>
+        </section>
+
+        <Strip stack={stack} title="Teknologi yang dipakai" />
+
+        <NextProject project={nextProject(project.slug)} />
       </main>
-      <Link className="next-case" href={`/projects/${next.slug}`} style={fieldStyle(next.slug)}>
-        <span>Proyek berikutnya</span><strong>{next.name}</strong>
-      </Link>
-      <Footer />
-    </>
+      <Closing />
+    </Page>
   );
 }

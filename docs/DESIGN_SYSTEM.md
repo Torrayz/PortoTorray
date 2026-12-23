@@ -1,20 +1,51 @@
-# Design system
+# Design system: Berkas
 
-The home page has one idea: a single application in 3D that comes apart into four layers as the visitor scrolls. Everything around it stays calm.
+The site has one idea: **light passes through the things Torrayz builds.** A beam goes through glass letters, screens throw their colours on a floor, requests travel as rays, and every page ends where red, green and blue light add up to white. Everything else (type, layout, colour) stays quiet so the light can speak.
 
-- **The object.** `lib/stack-scene.ts` builds it in code with three.js, so there is no model file to download. `POSES` holds the layer heights, camera and rotation for each stage; `StackCanvas` maps the scroll position to a stage and tints the page.
-- **Text for the layers.** Edit `expertise` in `content/profile.ts`. The order is top to bottom: interface, AI, data, server.
-- **Colour.** Three dark themes (`malam`, `hutan`, `anggur`) and one light (`terang`), chosen from the nav and remembered in the browser. Page colours are in `app/globals.css`; tints and lights for the 3D story are in `lib/themes.ts` under the same ids. Change `DEFAULT_THEME` there to pick what new visitors see. `?tema=hutan` opens a page in a given theme. Projects keep their own `field` colour from `looks`.
-- **Type.** Funnel Display for headings, Funnel Sans for text, both through `next/font`.
-- **Motion.** Movement follows scrolling or the pointer. The only automatic entrance is the hero: the layers land, the headline rises. Lenis eases wheel scrolling; touch scrolling stays native.
-- **Reduced motion and fallback.** With reduced motion the object changes pose without easing or idle movement. If WebGL is missing, `public/stack.webp` is shown instead.
-- **Copy.** Indonesian, written for clients first. No section numbers or small uppercase labels.
+The signature interaction: **the visitor's pointer is the lamp.** Moving it turns the light in the opening, in the project hall and on every case page.
+
+## Where the light lives
+
+| Part | Files | What it does |
+| --- | --- | --- |
+| Glass word and four skills | `components/Film`, `lib/light/{stage,scenes,renderer,transport,camera,glyphs,gl}.ts` | Traces light through the letters of TORRAYZ in WebGL2, with a different refraction for every wavelength. `scenes.ts` holds the camera and lamp for the word and for O, A, Y and Z. |
+| Portrait | `components/Portrait`, `lib/light/caustic.ts` | Scattered light gathers into the real photograph while the page scrolls. The last state is the untouched photo. |
+| Project hall | `components/Hall`, `lib/light/{room,wall}.ts` | A dark room. Children are ordinary HTML in a 3D scene; WebGL works out the light they throw through haze onto the floor. Used by `Gallery`, `Opening` and `NextProject`. |
+| Ray diagrams | `components/Path` | Steps as sheets of glass. What a step turns away leaves the beam as an orange ray. CSS only. |
+| Spectra | `components/{Spectrum,Strip,Index,Pane}`, `lib/spectrum.ts` | Every technology is one line. Red is what visitors see, violet is AI. |
+| Closing | `components/Closing` | Three sheets of light slide together into white paper with the contact form. |
+
+Rendering stops as soon as nothing moves, so a page at rest costs nothing.
+
+## Tokens
+All in `app/globals.css`.
+
+- **Colour.** `--black` and `--text` carry the site, `--soft` and `--faint` are for secondary text, `--paper` and `--ink` only appear in the closing. There is no accent colour: every other colour is light, computed from a wavelength or taken from a screenshot. Buttons show the spectrum on hover.
+- **Type.** One variable family, TikTok Sans. The wide light cut (`.giant`, `.t1`, `.t2`) is the voice; running text stays at normal width. `lib/type.ts` knows the letter widths, so a project name fills its line without running over.
+- **Space.** `--edge`, `--gap` and `--section` scale with the screen.
+- **Motion.** `--out` for things that arrive, `--in-out` for things that travel. Movement follows the scroll or the pointer; nothing loops.
+
+Rules that keep it from looking like a template: no cards, no rounded boxes, no labels above headings, no section numbers, no gradient text. Text always has at least 4.5:1 contrast.
 
 ## Projects
-No project is featured: the home list and `/projects` give each one the same space.
+All project content is in `lib/projects.ts`. No project is featured; the order in the file is the order on the site.
 
-1. Edit `projects` in `lib/projects.ts` to add, remove or reorder.
-2. Put a 1920px-wide capture in `public/work/<slug>.webp`.
-3. Add its `field`, `ink` and image to `looks`. Check that text on the field has at least 4.5:1 contrast.
+1. Copy an entry, change the text. `stack` draws the spectrum, `path` draws the diagram, `stops` marks what a step refuses.
+2. Save a capture about 1920 px wide as `public/work/<slug>.webp` and put its real size in `shot(...)`. Without an image the spectrum takes its place.
+3. A technology that is not in `lib/spectrum.ts` still gets a line. Add it there to choose its region or a logo.
+4. Run `npm test`.
 
-Keep user identities, certificates and performance metrics tied to verified records.
+Text about the owner is in `content/profile.ts`. Keep identities, certificates and numbers tied to verified records.
+
+## Fallbacks
+- **Reduced motion:** no camera walk, no page transition, no moving light. The opening shows still images and every section is in its final state.
+- **No WebGL2 or a slow device:** `Film` lowers its resolution three times, then switches to the stills in `public/cahaya/`. The hall keeps working in CSS 3D with a blurred copy of each screenshot as light.
+- **Small and touch screens:** the hall becomes a row to swipe, diagrams run downwards, and the word breaks into TOR and RAYZ.
+- **No JavaScript:** all text, images and links are there; the contact form needs JavaScript.
+
+`?cahaya=paksa` keeps the live light on without a graphics card. It is meant for tests and for making new stills.
+
+The media query for the hall is written in `Hall.tsx`, `Hall.module.css`, `Gallery.module.css` and `Opening.module.css`. `npm test` checks that they match.
+
+## Copy
+Indonesian, written for clients first. Plain verbs, sentence case. Say what something does, and say so when it is unfinished.

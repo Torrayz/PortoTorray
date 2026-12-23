@@ -1,60 +1,70 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import { profile } from '@/content/profile';
 import type { PublicRepository } from '@/lib/github';
+import { lineOf } from '@/lib/spectrum';
+import css from './Archive.module.css';
 
 const FIRST = 12;
 
-export function Archive({ repos }: { repos: PublicRepository[] }) {
+/** Every public repository, asked from GitHub when the reader gets close, so the page itself never waits for it. */
+export function Archive() {
+  const root = useRef<HTMLElement>(null);
+  const [repos, setRepos] = useState<PublicRepository[] | null>(null);
+  const [failed, setFailed] = useState(false);
   const [query, setQuery] = useState('');
   const [language, setLanguage] = useState('');
-  const [showArchived, setShowArchived] = useState(false);
+  const [archived, setArchived] = useState(false);
   const [all, setAll] = useState(false);
+  const words = useDeferredValue(query.trim().toLowerCase());
 
-  const languages = useMemo(
-    () => Array.from(new Set(repos.map((r) => r.language).filter((x): x is string => Boolean(x)))).sort(),
-    [repos],
-  );
-  const matches = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return repos.filter((r) =>
-      (showArchived || !r.archived) &&
-      (!language || r.language === language) &&
-      [r.name, r.description, r.language].join(' ').toLowerCase().includes(q));
-  }, [repos, query, language, showArchived]);
-  const visible = all ? matches : matches.slice(0, FIRST);
+  useEffect(() => {
+    let left = false;
+    const sight = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      sight.disconnect();
+      fetch('/api/github').then((response) => (response.ok ? response.json() : Promise.reject()))
+        .then((data: { repositories?: PublicRepository[] }) => { if (!left) data.repositories?.length ? setRepos(data.repositories) : setFailed(true); })
+        .catch(() => { if (!left) setFailed(true); });
+    }, { rootMargin: '600px 0px' });
+    sight.observe(root.current!);
+    return () => { left = true; sight.disconnect(); };
+  }, []);
+
+  const languages = useMemo(() => Array.from(new Set((repos ?? []).flatMap((repo) => repo.language ?? []))).sort(), [repos]);
+  const matches = useMemo(() => (repos ?? []).filter((repo) =>
+    (archived || !repo.archived) && (!language || repo.language === language) && `${repo.name} ${repo.description} ${repo.language}`.toLowerCase().includes(words)), [repos, words, language, archived]);
+  const shown = all ? matches : matches.slice(0, FIRST);
 
   return (
-    <section className="section" id="archive">
-      <div className="section-head">
-        <h2>Semua repositori</h2>
-        <p>Kode publik di GitHub, termasuk latihan kuliah dan eksperimen kecil.</p>
+    <section ref={root} className={css.root} aria-labelledby="repositori">
+      <div className={css.head}>
+        <h2 id="repositori" className="t2">Semua kode</h2>
+        <p className="lead">Repositori publik saya di GitHub, termasuk latihan kuliah dan eksperimen kecil.</p>
       </div>
-      {repos.length === 0 ? (
-        <p className="empty">Daftar dari GitHub sedang tidak tersedia. <a className="link" href="https://github.com/Torrayz?tab=repositories" target="_blank" rel="noopener noreferrer">Buka profil GitHub</a></p>
+      {!repos ? (
+        <p className={css.state} role="status">
+          {failed ? <>Daftarnya belum bisa diambil dari GitHub. <a className="link" href={`${profile.github}?tab=repositories`} target="_blank" rel="noopener noreferrer">Buka langsung di GitHub</a></> : 'Mengambil daftar dari GitHub'}
+        </p>
       ) : (
         <>
-          <div className="filters">
-            <input id="repo-search" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Cari nama atau teknologi" aria-label="Cari repositori" />
-            <select id="repo-language" value={language} onChange={(e) => setLanguage(e.target.value)} aria-label="Saring menurut bahasa pemrograman">
-              <option value="">Semua bahasa</option>
-              {languages.map((x) => <option key={x}>{x}</option>)}
-            </select>
-            <label><input id="repo-archived" type="checkbox" checked={showArchived} onChange={(e) => setShowArchived(e.target.checked)} /> Termasuk arsip</label>
+          <div className={css.tools}>
+            <label>Cari<input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Nama atau teknologi" /></label>
+            <label>Bahasa<select value={language} onChange={(e) => setLanguage(e.target.value)}><option value="">Semua bahasa</option>{languages.map((name) => <option key={name}>{name}</option>)}</select></label>
+            <label className={css.check}><input type="checkbox" checked={archived} onChange={(e) => setArchived(e.target.checked)} />Tampilkan yang diarsipkan</label>
           </div>
-          <ul className="rows repo-rows">
-            {visible.map((repo) => (
+          <ul className={css.list}>
+            {shown.map((repo) => (
               <li key={repo.id}>
                 <h3><a href={repo.html_url} target="_blank" rel="noopener noreferrer">{repo.name}</a></h3>
                 <p>{repo.description}</p>
-                <p>{repo.language}{repo.archived && ' (arsip)'}</p>
+                <p className={css.language}>{repo.language && <><i style={{ '--c': lineOf(repo.language).color }} />{repo.language}</>}{repo.archived && ' (arsip)'}</p>
               </li>
             ))}
           </ul>
-          {matches.length === 0 && <p className="empty">Tidak ada repositori yang cocok.</p>}
-          {matches.length > visible.length && (
-            <button type="button" className="btn btn-line" onClick={() => setAll(true)}>Tampilkan semua ({matches.length})</button>
-          )}
+          <p className={css.state} role="status">{matches.length === 0 && 'Tidak ada repositori yang cocok. Coba kata lain atau pilih semua bahasa.'}</p>
+          {matches.length > shown.length && <button type="button" className="btn btn-line" onClick={() => setAll(true)}>Tampilkan semua {matches.length} repositori</button>}
         </>
       )}
     </section>

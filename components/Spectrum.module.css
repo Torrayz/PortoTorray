@@ -1,0 +1,31 @@
+.root { position: relative; padding-block: var(--section) clamp(5rem, 9vw, 8rem); }
+.head { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(16rem, 1fr); align-items: end; gap: var(--gap) 4vw; padding-inline: var(--edge); }
+
+.band { position: relative; height: clamp(13rem, 25vw, 25rem); margin-top: clamp(3rem, 6vw, 5.5rem); overflow: clip; mask-image: linear-gradient(transparent, #000 16%, #000 78%, transparent); }
+.band i { position: absolute; inset-block: 0; left: calc(var(--x) * 100%); width: calc(2px + var(--n) * 1.6px); margin-left: calc(-1px - var(--n) * 0.8px); background: var(--c); opacity: calc(0.62 + min(var(--n), 2) * 0.19); transition: opacity 0.35s, transform 0.7s var(--out); }
+.band i::after { content: ''; position: absolute; inset: 0 calc(-1rem - var(--n) * 0.45rem); background: linear-gradient(90deg, transparent, var(--c), transparent); opacity: calc(0.12 + var(--n) * 0.035); transition: opacity 0.35s, transform 0.7s var(--out); }
+.band[data-active] i { opacity: 0.2; }
+.band[data-active] i[data-on] { opacity: 1; transform: scaleX(2); }
+.band[data-active] i[data-on]::after { opacity: 0.4; transform: scaleX(2.4); }
+
+.groups { display: grid; grid-template-columns: 1.3fr 1fr 1fr 1.35fr 0.9fr; gap: 2.5rem var(--gap); padding: 2.75rem var(--edge) 0; }
+.groups h3 { font-size: var(--t-small); font-weight: 400; color: var(--faint); }
+.groups ul { margin-top: 0.7rem; }
+.groups button { display: flex; align-items: center; gap: 0.75rem; min-height: 2.5rem; font-size: 1.1875rem; line-height: 1.2; text-align: left; transition: color 0.25s; }
+.groups button > i { flex: none; width: 3px; height: 1.25rem; margin-inline: 0.6rem; background: var(--c); }
+.groups img { flex: none; width: 1.4rem; height: 1.4rem; filter: grayscale(1) brightness(1.5); transition: filter 0.25s; }
+.groups img:is([data-logo='github'], [data-logo='nextjs']) { filter: invert(1) grayscale(1); }
+.groups button:is(:hover, :focus-visible, [aria-pressed='true']) { color: var(--c); }
+.groups button:is(:hover, :focus-visible, [aria-pressed='true']) img:not([data-logo='github'], [data-logo='nextjs']) { filter: none; }
+.groups button:focus-visible { outline-offset: 1px; }
+.where { min-height: 3.2em; margin-top: 2.5rem; padding-inline: var(--edge); font-size: var(--t-lead); color: var(--soft); }
+.where a { color: var(--text); }
+
+@media (max-width: 60rem) {
+  .head { grid-template-columns: 1fr; }
+  .groups { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 32rem) {
+  .groups { gap: 2rem 1rem; }
+  .groups button { min-height: 2.75rem; font-size: 1.0625rem; gap: 0.6rem; }
+}

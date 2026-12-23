@@ -1,0 +1,4 @@
+.lost {
+  display: grid; align-content: end; justify-items: start; gap: 1.5rem; min-height: 100svh; padding: 8rem var(--edge) clamp(3rem, 9vh, 6rem);
+  background: linear-gradient(101deg, transparent 57%, rgb(238 242 244 / 0.13) 57.2%, rgb(238 242 244 / 0.03) 63%, transparent 63.2%) no-repeat;
+}

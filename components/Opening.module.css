@@ -1,0 +1,36 @@
+/* Base: the screen on top, its light below, and the name standing in that light. */
+.root { padding-top: 5.5rem; overflow-x: clip; }
+.pane { position: relative; z-index: 1; }
+.pane > * { width: 100%; }
+.spill { position: relative; height: clamp(9rem, 34vw, 24rem); margin-top: -1px; transform: perspective(46rem) rotateX(44deg); transform-origin: top; }
+.spill > * { height: 100%; }
+.front { position: relative; z-index: 1; padding: 0 var(--edge); margin-top: clamp(-13rem, -17vw, -5rem); }
+.front h1 {
+  font-size: min(20vw, 9.5rem, calc((100vw - 2 * var(--edge)) / var(--word))); font-weight: 300; font-stretch: 135%; letter-spacing: -0.05em; line-height: 0.96; margin-left: -0.04em;
+}
+.facts { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1.75rem var(--gap); margin-top: 1.75rem; }
+.facts > p { max-width: 21em; font-size: var(--t-3); font-stretch: 110%; line-height: 1.3; letter-spacing: -0.012em; text-wrap: balance; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1.1rem 1.75rem; }
+
+@media (min-width: 46rem) {
+  .front h1 { font-size: min(10.4vw, 11rem, calc((100vw - 2 * var(--edge)) / var(--ems))); white-space: nowrap; }
+}
+
+/* In the hall. Must match WALK in Hall.tsx. */
+@media (min-width: 60rem) and (min-aspect-ratio: 11/10) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .root { --lift: calc(var(--u) * 0.13); height: 195svh; padding: 0; }
+  .pane { position: absolute; left: calc(var(--x) * var(--u)); bottom: var(--lift); width: calc(var(--w) * var(--u)); height: var(--u); }
+  .pane > * { height: 100%; aspect-ratio: auto; object-fit: fill; }
+  .spill { position: absolute; left: calc(var(--x) * var(--u)); top: 0; width: calc(var(--w) * var(--u)); height: calc(var(--u) * 1.15); margin: 0; transform: rotateX(90deg) skewX(16deg); transform-origin: 0 0; }
+  .root[data-light] .spill { display: none; }
+
+  /* The words stand closer than the screen, so the visitor walks past them. */
+  .front {
+    position: absolute; inset: 0; margin: 0; padding: 0; pointer-events: none;
+    transform-origin: 50% var(--horizon); transform: scale(calc(1 + var(--walk, 0) * 1.5)); opacity: calc(1 - var(--walk, 0) * 2.4);
+  }
+  .front h1 { position: absolute; left: var(--edge); bottom: clamp(1.5rem, 4.5svh, 3rem); font-size: min(10.4vw, 21svh, calc((100vw - 2 * var(--edge)) / var(--ems))); line-height: 0.92; }
+  .facts { position: absolute; left: var(--edge); top: 13svh; width: calc(38vw - 3 * var(--edge)); max-width: 24rem; display: block; margin: 0; }
+  .facts > p { font-size: clamp(1.5rem, 2.25vw, 2.2rem); line-height: 1.22; font-weight: 300; font-stretch: 118%; letter-spacing: -0.022em; }
+  .actions { margin-top: 1.9rem; pointer-events: auto; }
+}

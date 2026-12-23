@@ -1,0 +1,4 @@
+.process { padding-block: var(--section); }
+.processHead { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(16rem, 1fr); align-items: end; gap: 1.5rem 5vw; margin-bottom: clamp(3.5rem, 7vw, 6.5rem); padding-inline: var(--edge); }
+
+@media (max-width: 60rem) { .processHead { grid-template-columns: 1fr; } }

@@ -1,0 +1,5 @@
+.head { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(16rem, 1fr); align-items: end; gap: 1.5rem 5vw; padding: clamp(8rem, 20svh, 12rem) var(--edge) clamp(3rem, 6vw, 5rem); }
+.head h1 { margin-left: -0.04em; }
+.body { padding: 0 var(--edge) var(--section); }
+
+@media (max-width: 60rem) { .head { grid-template-columns: 1fr; } }

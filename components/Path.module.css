@@ -1,0 +1,61 @@
+.bench { --beam: 7.5rem; --turned: #ff8b66; --speed: 0.34s; overflow: clip; }
+.path { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); padding-inline: var(--edge); }
+.path li { position: relative; display: grid; grid-template-rows: subgrid; grid-row: span 3; }
+.pass { align-self: end; padding-right: clamp(1rem, 2vw, 2.25rem); }
+.pass h3 { font-size: var(--t-3); font-weight: 400; font-stretch: 116%; letter-spacing: -0.018em; line-height: 1.2; }
+.pass p { margin-top: 0.55rem; font-size: 1rem; line-height: 1.5; color: var(--soft); max-width: 17.5rem; }
+
+/* The beam, one stretch per step, and the glass it meets. */
+.beam { position: relative; display: block; height: var(--beam); }
+.beam::before, .beam::after { content: ''; position: absolute; inset: 0 0 auto; top: 50%; transform-origin: 0 50%; }
+.beam::before { height: 3px; margin-top: -1.5px; background: #f6fbfc; }
+.beam::after { height: 2.6rem; margin-top: -1.3rem; background: linear-gradient(transparent, rgb(226 240 244 / 0.2), transparent); }
+.path li:first-child .beam::before, .path li:first-child .beam::after { left: calc(var(--edge) * -1); }
+.path li:last-child .beam::before { right: calc(var(--edge) * -1); background: linear-gradient(90deg, #f6fbfc 55%, transparent); }
+.path li:last-child .beam::after { right: calc(var(--edge) * -1); }
+.beam i {
+  position: absolute; z-index: 1; left: 1.1rem; top: 50%; width: 0.95rem; height: 5.6rem; margin-top: -2.8rem; transform: rotate(45deg);
+  background: linear-gradient(90deg, rgb(214 232 236 / 0.5), rgb(214 232 236 / 0.1) 18%, rgb(214 232 236 / 0.07) 70%, rgb(214 232 236 / 0.34)); 
+}
+/* Where the beam crosses the sheet it lights up from inside. */
+.beam i::after { content: ''; position: absolute; inset: 2.05rem 0; background: radial-gradient(closest-side, #fff, rgb(255 255 255 / 0.25) 60%, transparent); }
+
+.stop { position: relative; padding: 0 clamp(1rem, 2vw, 2.25rem) 0 0; margin: 2.6rem 0 0 1.5rem; padding-left: 1rem; font-size: 1rem; line-height: 1.45; color: #ffc3b0; max-width: 17rem; }
+.stop::before, .stop::after { content: ''; position: absolute; left: 0; top: calc(var(--beam) / -2 - 2.6rem); bottom: 0; transform-origin: 0 0; }
+.stop::before { width: 2px; margin-left: -1px; background: linear-gradient(var(--turned) 70%, rgb(255 139 102 / 0.35)); }
+.stop::after { width: 1.9rem; margin-left: -0.95rem; background: linear-gradient(90deg, transparent, rgb(255 110 70 / 0.34), transparent); mask-image: linear-gradient(#000, transparent 85%); }
+
+/* The light travels once, when the bench comes into view. */
+@media (prefers-reduced-motion: no-preference) {
+  .bench[data-track] :is(.beam::before, .beam::after) { transform: scaleX(0); transition: transform var(--speed) linear calc(var(--i) * var(--speed)); }
+  .bench[data-track] .beam i::after { opacity: 0; transition: opacity 0.3s calc(var(--i) * var(--speed) + 0.06s); }
+  .bench[data-track] :is(.stop::before, .stop::after) { transform: scaleY(0); transition: transform 0.55s var(--out) calc(var(--i) * var(--speed) + 0.08s); }
+  .bench[data-track] .stop { color: transparent; transition: color 0.5s calc(var(--i) * var(--speed) + 0.35s); }
+  .bench[data-seen] :is(.beam::before, .beam::after, .stop::before, .stop::after) { transform: none; }
+  .bench[data-seen] .beam i::after { opacity: 1; }
+  .bench[data-seen] .stop { color: #ffc3b0; }
+}
+
+/* Narrow screens: the beam runs down the left side. */
+@media (max-width: 60rem) {
+  .path { display: block; }
+  .path li { display: block; padding: 0 0 2.6rem 3.4rem; }
+  .path li:last-child { padding-bottom: 0.5rem; }
+  .pass { padding-right: 0; }
+  .pass p { max-width: 30rem; }
+  .beam { position: absolute; inset: 0 auto 0 0; width: 2rem; height: auto; }
+  .beam::before, .beam::after, .path li:first-child .beam::before, .path li:first-child .beam::after { inset: 0 auto 0 50%; transform-origin: 50% 0; }
+  .beam::before { width: 3px; height: auto; margin: 0 0 0 -1.5px; }
+  .beam::after { width: 2.4rem; height: auto; margin: 0 0 0 -1.2rem; background: linear-gradient(90deg, transparent, rgb(226 240 244 / 0.2), transparent); }
+  .path li:last-child .beam::before { right: auto; background: linear-gradient(#f6fbfc 55%, transparent); }
+  .path li:last-child .beam::after { right: auto; }
+  .beam i { left: 50%; top: 0.9rem; width: 0.7rem; height: 3.4rem; margin: -1.7rem 0 0 -0.35rem; }
+  .beam i::after { inset: 1.15rem 0; }
+  .stop { margin: 0.9rem 0 0; padding: 0 0 0 1.6rem; max-width: 30rem; }
+  .stop::before { left: -2.4rem; right: auto; top: 0.68em; bottom: auto; width: 3.4rem; height: 2px; margin: 0; background: linear-gradient(90deg, var(--turned) 60%, rgb(255 139 102 / 0.35)); transform-origin: 0 50%; }
+  .stop::after { left: -2.4rem; top: calc(0.68em - 0.85rem); bottom: auto; width: 3.4rem; height: 1.7rem; margin: 0; background: linear-gradient(transparent, rgb(255 110 70 / 0.34), transparent); mask-image: linear-gradient(90deg, #000, transparent); }
+}
+@media (max-width: 60rem) and (prefers-reduced-motion: no-preference) {
+  .bench[data-track]:not([data-seen]) :is(.beam::before, .beam::after) { transform: scaleY(0); }
+  .bench[data-track]:not([data-seen]) :is(.stop::before, .stop::after) { transform: scaleX(0); }
+}

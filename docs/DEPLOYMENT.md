@@ -19,6 +19,8 @@ No destructive migration of the existing portfolio repository is necessary.
 
 Use Vercel Project Settings to configure those two values. Never use or expose a Supabase secret/service-role key.
 
+Canonical links, the sitemap and share images use the production domain of the Vercel project that builds the site (`VERCEL_PROJECT_PRODUCTION_URL`, provided by Vercel). Outside Vercel they fall back to the address in `content/site.ts`.
+
 ## Content release checklist
 1. Preview desktop & mobile on a real browser; confirm no unexpected horizontal scrolling.
 2. Test all navigation links and project detail pages.
@@ -26,6 +28,7 @@ Use Vercel Project Settings to configure those two values. Never use or expose a
 4. Test admin login using an owner account; verify upload remains private.
 5. Upload genuine certificates and publish only after reviewing titles/issuers/dates and any external verification URL.
 6. Respect reduced motion; avoid unnecessary animations on low-power devices.
+7. Open the home page on a real phone and a real laptop and check that the light moves smoothly; the preview environment used during development has no graphics card.
 
 ## Dedicated GitHub source
-Source: https://github.com/Torrayz/PortoTorray (main). Root folder contains the Next.js App Router application and the original-colour SVG icons used in Skills & Tools. Use Git-integrated deployment or a reviewed source deployment. Never publish private Supabase keys.
+Source: https://github.com/Torrayz/PortoTorray (main). Root folder contains the Next.js App Router application. Use Git-integrated deployment or a reviewed source deployment. Never publish private Supabase keys.

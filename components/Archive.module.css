@@ -1,0 +1,28 @@
+.root { padding: var(--section) var(--edge); }
+.head { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(16rem, 1fr); align-items: end; gap: 1.25rem 5vw; margin-bottom: 3rem; }
+.state { min-height: 1.6em; color: var(--soft); }
+.tools { display: grid; grid-template-columns: minmax(14rem, 1fr) minmax(12rem, 16rem) auto; align-items: end; gap: 1.25rem var(--gap); margin-bottom: 2.5rem; }
+.tools label { display: grid; gap: 0.3rem; font-size: var(--t-small); color: var(--soft); }
+.tools :is(input[type='search'], select) {
+  width: 100%; min-height: 3.1rem; padding: 0.4rem 0; border: 0; border-bottom: 1.5px solid #59666c; border-radius: 0; background: var(--black); color: var(--text); font-size: 1.125rem; outline: none; transition: border-color 0.25s;
+}
+.tools :is(input[type='search'], select):is(:hover, :focus) { border-color: var(--text); }
+.tools :is(input[type='search'], select):focus-visible { box-shadow: 0 1.5px 0 var(--text); }
+.tools ::placeholder { color: var(--faint); opacity: 1; }
+.tools .check { display: flex; align-items: center; gap: 0.7rem; min-height: 3.1rem; font-size: 1rem; cursor: pointer; }
+.check input { width: 1.2rem; height: 1.2rem; margin: 0; accent-color: var(--text); }
+
+.list li { position: relative; display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 6fr) minmax(8rem, 2fr); align-items: baseline; gap: 0.3rem var(--gap); padding: 1.05rem 0; transition: opacity 0.3s; }
+.list:has(a:hover) li:not(:has(a:hover)) { opacity: 0.45; }
+.list h3 { font-size: 1.25rem; font-weight: 400; font-stretch: 112%; letter-spacing: -0.012em; line-height: 1.35; overflow-wrap: anywhere; }
+.list h3 a::after { content: ''; position: absolute; inset: 0; }
+.list p { color: var(--soft); }
+.language { display: flex; align-items: center; gap: 0.6rem; }
+.language i { flex: none; width: 3px; height: 1.15em; background: var(--c); }
+
+@media (max-width: 60rem) {
+  .head { grid-template-columns: 1fr; }
+  .tools { grid-template-columns: 1fr 1fr; }
+  .list li { grid-template-columns: 1fr; padding: 1.2rem 0; }
+}
+@media (max-width: 34rem) { .tools { grid-template-columns: 1fr; } }

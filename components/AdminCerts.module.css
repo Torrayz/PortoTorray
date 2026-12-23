@@ -1,0 +1,27 @@
+.desk { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 4rem clamp(3rem, 8vw, 9rem); }
+.form { display: grid; grid-template-columns: 1fr 1fr; justify-items: start; gap: 1.5rem var(--gap); max-width: 44rem; }
+.form > * { grid-column: 1 / -1; }
+.form > .half { grid-column: auto; }
+.form label { display: grid; gap: 0.25rem; width: 100%; font-size: var(--t-small); color: var(--soft); }
+.form :is(input, select, textarea) {
+  width: 100%; min-height: 3.1rem; padding: 0.5rem 0; border: 0; border-bottom: 1.5px solid #59666c; border-radius: 0; background: var(--black); color: var(--text);
+  font-size: 1.125rem; line-height: 1.4; outline: none; transition: border-color 0.25s;
+}
+.form textarea { resize: vertical; }
+.form input[type='file'] { padding-top: 0.8rem; font-size: 1rem; }
+.form input::file-selector-button { margin-right: 1rem; padding: 0.35rem 0.9rem; border: 0; background: var(--line); color: var(--text); font: inherit; cursor: pointer; }
+.form :is(input, select, textarea):is(:hover, :focus) { border-color: var(--text); }
+.form :is(input, select, textarea):focus-visible { box-shadow: 0 1.5px 0 var(--text); }
+.form :is(input, select, textarea):user-invalid { border-color: var(--alert); }
+.notice { min-height: 1.6em; }
+
+.rows { display: grid; gap: 2rem; margin-top: 2rem; }
+.rows p { color: var(--soft); }
+.rows div { display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; margin-top: 0.4rem; }
+.rows button { min-height: 2.75rem; padding-inline: 0; }
+.rows button:disabled { opacity: 0.5; cursor: progress; }
+.rows .remove { color: var(--alert); }
+.none { margin-top: 1.5rem; color: var(--soft); }
+.account { margin-top: 3rem; color: var(--soft); overflow-wrap: anywhere; }
+
+@media (max-width: 60rem) { .desk { grid-template-columns: 1fr; } }

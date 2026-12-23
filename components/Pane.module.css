@@ -1,0 +1,9 @@
+.screen { width: 100%; height: auto; }
+
+/* The emission lines of the technologies in use. */
+.lines { position: relative; display: block; width: 100%; aspect-ratio: 16 / 10; overflow: hidden; background: #06090a; container-type: inline-size; }
+.lines i { position: absolute; inset-block: 0; left: calc(var(--at) * 100%); width: 0.5%; min-width: 3px; background: var(--c); }
+.lines i::after { content: ''; position: absolute; inset: 0 -9cqw; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--c) 7%, transparent) 14%, color-mix(in srgb, var(--c) 28%, transparent) 30%, var(--c) 50%, color-mix(in srgb, var(--c) 28%, transparent) 70%, color-mix(in srgb, var(--c) 7%, transparent) 86%, transparent); opacity: 0.42; }
+
+.spill { display: block; overflow: hidden; mask-image: linear-gradient(#000, rgb(0 0 0 / 0.42) 45%, transparent 92%), linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-composite: intersect; }
+.spill > * { width: 100%; height: 100%; aspect-ratio: auto; object-fit: fill; transform: scale(1.06, -1.06); filter: blur(13px) saturate(2.1) brightness(0.62); }

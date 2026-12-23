@@ -1,20 +1,20 @@
 import type { Metadata } from 'next';
-import { Navbar } from '@/components/Navbar';
 import { AdminCerts } from '@/components/AdminCerts';
+import { Page } from '@/components/Page';
+import css from '../projects/page.module.css';
 
-export const metadata: Metadata = { title: 'Owner studio', robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: 'Kelola sertifikat', robots: { index: false, follow: false } };
 
-export default function AdminPage() {
+export default function Admin() {
   return (
-    <>
-      <Navbar />
-      <main>
-        <header className="page-head">
-          <h1>Kelola sertifikat</h1>
-          <p>Data hanya bisa dibaca dan diubah setelah akun Supabase terautentikasi sebagai pemilik.</p>
+    <Page>
+      <main id="isi">
+        <header className={css.head}>
+          <h1 className="t1">Kelola sertifikat</h1>
+          <p className="lead">Halaman ini hanya untuk pemilik situs. Data baru terbuka setelah akunmu dikenali.</p>
         </header>
-        <div className="section section-flush"><AdminCerts /></div>
+        <div className={css.body}><AdminCerts /></div>
       </main>
-    </>
+    </Page>
   );
 }

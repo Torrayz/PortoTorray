@@ -1,0 +1,33 @@
+.story { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); gap: clamp(3rem, 7vw, 6.5rem) var(--gap); padding: var(--section) var(--edge); }
+.story h2 { padding-top: 0.35em; }
+.problem { max-width: 27em; font-size: var(--t-2); font-weight: 300; font-stretch: 116%; letter-spacing: -0.028em; line-height: 1.2; }
+.solution { max-width: 33em; margin-left: clamp(0rem, 16vw, 18rem); font-size: var(--t-lead); line-height: 1.6; color: #cfd8dc; }
+
+.path { padding-block: 0 var(--section); }
+.pathHead { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(16rem, 1fr); align-items: end; gap: 1.5rem 5vw; margin-bottom: clamp(3.5rem, 7vw, 6.5rem); padding-inline: var(--edge); }
+
+.decisions { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 3rem var(--gap); padding: 0 var(--edge) var(--section); }
+.decisions > h2 { position: sticky; top: 6.5rem; align-self: start; max-width: 6em; }
+.decisions ul { display: grid; gap: clamp(2.5rem, 4.5vw, 4.25rem); }
+.decisions li p { max-width: 32em; margin-top: 0.7rem; font-size: var(--t-lead); line-height: 1.55; color: var(--soft); }
+
+.detail { display: grid; grid-template-columns: minmax(12rem, 1fr) 72vw; align-items: end; gap: var(--gap); padding: 0 0 var(--section) var(--edge); }
+.detail img { grid-column: 2; grid-row: 1; width: 100%; height: auto; }
+.detail figcaption { grid-column: 1; grid-row: 1; max-width: 17rem; color: var(--soft); }
+
+.facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3rem var(--gap); padding: 0 var(--edge) var(--section); }
+.facts :is(p, ul) { max-width: 24em; margin-top: 0.8rem; color: var(--soft); }
+.facts li + li { margin-top: 0.35rem; }
+
+@media (max-width: 60rem) {
+  .story { grid-template-columns: 1fr; gap: 1rem; }
+  .story h2:nth-of-type(2) { margin-top: 2.5rem; }
+  .solution { margin-left: 0; }
+  .pathHead, .decisions, .detail { grid-template-columns: 1fr; }
+  .decisions > h2 { position: static; max-width: none; }
+  .detail { padding: 0 0 var(--section); }
+  .detail img, .detail figcaption { grid-column: 1; grid-row: auto; }
+  .detail figcaption { padding-inline: var(--edge); max-width: 34rem; }
+  .facts { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 34rem) { .facts { grid-template-columns: 1fr; gap: 2.25rem; } }

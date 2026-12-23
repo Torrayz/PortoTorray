@@ -1,9 +1,9 @@
 # PortoTorray / TORRAYZ
 
-Portfolio of **Tri Puji Antoro (Torrayz)**, Full-Stack & AI Application Engineer. The home page shows one application in 3D that comes apart into the four layers he works on. See [Design system](docs/DESIGN_SYSTEM.md).
+Portfolio of **Tri Puji Antoro (Torrayz)**, Full-Stack & AI Application Engineer. The site is built around light: it passes through glass letters, falls from project screens onto a floor, and adds up to white at the end of every page. The visitor's pointer is the lamp. See [Design system](docs/DESIGN_SYSTEM.md).
 
 ## Stack
-Next.js 16 App Router, React 19, TypeScript, plain CSS, three.js for the 3D object, Lenis for eased scrolling, Supabase PostgreSQL/Auth/Storage, GitHub public REST API.
+Next.js 16 App Router, React 19 with view transitions, TypeScript, CSS Modules, WebGL2 without a 3D library, Lenis for eased scrolling, Supabase PostgreSQL/Auth/Storage, GitHub public REST API.
 
 ## Local
 Requires Node 22.
@@ -39,11 +39,13 @@ New standalone Vercel project, root directory `/`. Existing `Torrayz/pemprogtuga
 - Architectural Luxury is intentionally NOT part of this implementation; it is reserved for a separate repo.
 
 ## Visual assets
-Skills use locally served original-colour SVG Devicon brand marks in `public/skill-logos/` (Devicon project; trademarks belong to their owners).
+The technology list uses locally served original-colour SVG Devicon brand marks in `public/skill-logos/` (Devicon project; trademarks belong to their owners).
+
+`public/cahaya/`, `app/opengraph-image.jpg` and the glass letters on `/about` are stills from the site's own light renderer.
 
 `public/portrait.webp` is a black-and-white cut-out of the owner's GitHub photo. To replace it, use a transparent 2:3 image, ideally 1200 x 1800 or larger.
 
-Project images in `public/work/` are captures of the real projects, taken from their public repositories:
-- `newshub`, `madura-store`, `mister-komputer`, `torray-student` and `blooming-garden` were captured from a local run without a database. Blooming Garden's control panel is hidden, and Mister Komputer is cropped above its live counters.
-- `idx-screener` is a [repository screenshot](https://github.com/Torrayz/screnidx/blob/HEAD/screenshots/eod-prediksi.png), not a live market feed.
-- `stryde*` are [catalogue product photos](https://github.com/Torrayz/tokosepatu/tree/HEAD/public/products). The main shoe has its background removed.
+Project images in `public/work/` are captures of the real projects:
+- `stryde`, `madura-store`, `newshub`, `mister-komputer`, `torray-student` and `blooming-garden` were captured from local runs of their public repositories with example data and no real accounts. Placeholder statistics and bank details in those apps are cropped out, and the student number is not shown.
+- `idx-screener*` are screenshots from the [project repository](https://github.com/Torrayz/screnidx), not a live market feed.
+- OpenCode + AgentRouter has no interface, so its spectrum stands in for a screenshot.

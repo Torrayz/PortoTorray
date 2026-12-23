@@ -1,12 +1,66 @@
 'use client';
-import{useRef,useState,type FormEvent}from'react';import{CheckCircle2,AlertCircle}from'lucide-react';
-const topics=[{v:'Project collaboration',l:'Kolaborasi proyek'},{v:'Product idea',l:'Ide produk / aplikasi'},{v:'Technical discussion',l:'Diskusi teknis'},{v:'Other',l:'Lainnya'}];
-export function ContactForm(){const[startedAt,setStartedAt]=useState(()=>Date.now());const[busy,setBusy]=useState(false);const[message,setMessage]=useState('');const[success,setSuccess]=useState(false);const[website,setWebsite]=useState('');const form=useRef<HTMLFormElement>(null);
- async function submit(e:FormEvent<HTMLFormElement>){e.preventDefault();if(busy)return;setBusy(true);setSuccess(false);setMessage('');const data=new FormData(e.currentTarget);
-  try{const response=await fetch('/api/contact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:data.get('name'),email:data.get('email'),subject:data.get('subject'),message:data.get('message'),website,startedAt})});
-   const value=await response.json() as{ok?:boolean;message?:string};if(!response.ok||!value.ok)throw Error(value.message||'Pesan gagal dikirim.');
-   setSuccess(true);setMessage('Pesan tersimpan. Terima kasih sudah menghubungi.');form.current?.reset();setStartedAt(Date.now());
-  }catch(err){setMessage(err instanceof Error?err.message:'Terjadi kesalahan jaringan.');}finally{setBusy(false)}
- }
- return <form ref={form} onSubmit={submit} className="contact-form"><label>Nama lengkap <span>*</span><input required minLength={2} maxLength={90} name="name" placeholder="Nama kamu" autoComplete="name"/></label><label>Email <span>*</span><input required type="email" maxLength={180} name="email" placeholder="nama@email.com" autoComplete="email"/></label><label>Topik<select name="subject" required defaultValue="Project collaboration">{topics.map(x=><option value={x.v} key={x.v}>{x.l}</option>)}</select></label><label>Pesan <span>*</span><textarea name="message" minLength={20} maxLength={4000} required placeholder="Ceritakan kebutuhan proyek atau pertanyaanmu dengan jelas..." rows={6}/></label><label className="honeypot" aria-hidden="true">Kosongkan<input name="website" tabIndex={-1} autoComplete="off" value={website} onChange={e=>setWebsite(e.target.value)}/></label><div className="form-bottom"><p>Pesan masuk ke inbox privat dan tidak ditampilkan ke publik.</p><button className="btn btn-dark" disabled={busy} type="submit">{busy?'Mengirim…':'Kirim pesan'}</button></div>{message&&<p className={'form-feedback '+(success?'is-success':'is-error')} role="status">{success?<CheckCircle2 size={17}/>:<AlertCircle size={17}/>} {message}</p>}</form>
+
+import { useRef, useState, type FormEvent } from 'react';
+import css from './ContactForm.module.css';
+
+const topics = [
+  { value: 'Project collaboration', label: 'Kolaborasi proyek' },
+  { value: 'Product idea', label: 'Ide produk atau aplikasi' },
+  { value: 'Technical discussion', label: 'Diskusi teknis' },
+  { value: 'Other', label: 'Lainnya' },
+];
+
+type State = { kind: 'idle' | 'busy' | 'sent' } | { kind: 'error'; text: string };
+
+export function ContactForm() {
+  const opened = useRef(Date.now()), touched = useRef(0);
+  const [state, setState] = useState<State>({ kind: 'idle' });
+  const form = useRef<HTMLFormElement>(null);
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (state.kind === 'busy') return;
+    setState({ kind: 'busy' });
+    const data = new FormData(event.currentTarget);
+    // The server turns away forms sent within a second (robots) or after 45 minutes. Counting from the first touch lets people read in peace.
+    const startedAt = Date.now() - touched.current > 1500 ? touched.current : opened.current;
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...Object.fromEntries(['name', 'email', 'subject', 'message', 'website'].map((key) => [key, data.get(key)])), startedAt }),
+      });
+      const result = (await response.json()) as { ok?: boolean; message?: string };
+      if (!response.ok || !result.ok) throw new Error(result.message || 'Pesan belum terkirim. Coba lagi sebentar lagi.');
+      form.current?.reset();
+      opened.current = Date.now(); touched.current = 0;
+      setState({ kind: 'sent' });
+    } catch (error) {
+      const offline = error instanceof TypeError || error instanceof SyntaxError;
+      setState({ kind: 'error', text: offline || !(error instanceof Error) ? 'Pesan belum terkirim karena sambungan terputus. Tulisanmu masih ada, coba kirim lagi.' : error.message });
+    }
+  }
+
+  return (
+    <form ref={form} onSubmit={submit} onFocus={() => { touched.current ||= Date.now(); }} className={css.form}>
+      <label className={css.half}>Nama<input required minLength={2} maxLength={90} name="name" autoComplete="name" /></label>
+      <label className={css.half}>Email<input required type="email" maxLength={180} name="email" autoComplete="email" /></label>
+      <fieldset>
+        <legend>Topik</legend>
+        {topics.map(({ value, label }, i) => (
+          <label key={value}><input type="radio" name="subject" value={value} defaultChecked={i === 0} /><span>{label}</span></label>
+        ))}
+      </fieldset>
+      <label>Pesan<textarea name="message" minLength={20} maxLength={4000} required rows={4} aria-describedby="pesan-bantuan" /></label>
+      <p id="pesan-bantuan" className={css.help}>Minimal 20 karakter. Pesan masuk ke kotak masuk pribadi dan tidak ditampilkan ke publik.</p>
+      <label className="honeypot" aria-hidden="true">Kosongkan<input name="website" tabIndex={-1} autoComplete="off" /></label>
+      <div className={css.end}>
+        <button className={css.send} aria-disabled={state.kind === 'busy' || undefined} type="submit">{state.kind === 'busy' ? 'Mengirim pesan' : 'Kirim pesan'}</button>
+        <p role="status" className={css.status} data-kind={state.kind}>
+          {state.kind === 'sent' && 'Pesan terkirim. Terima kasih sudah menghubungi saya.'}
+          {state.kind === 'error' && state.text}
+        </p>
+      </div>
+    </form>
+  );
 }

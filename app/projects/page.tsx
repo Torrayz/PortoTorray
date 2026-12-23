@@ -1,30 +1,28 @@
-export const dynamic = 'force-dynamic';
 import type { Metadata } from 'next';
-import { Navbar } from '@/components/Navbar';
-import { Footer } from '@/components/Footer';
 import { Archive } from '@/components/Archive';
-import { ProjectPanel } from '@/components/ProjectPanel';
+import { Closing } from '@/components/Closing';
+import { Index } from '@/components/Index';
+import { Page } from '@/components/Page';
 import { projects } from '@/lib/projects';
-import { getPublicRepos } from '@/lib/github';
+import css from './page.module.css';
 
-export const metadata: Metadata = { title: 'Proyek', description: 'Studi kasus dan repositori publik Tri Puji Antoro.' };
+export const metadata: Metadata = {
+  title: 'Karya', alternates: { canonical: '/projects' },
+  description: 'Aplikasi web, integrasi AI, dan eksperimen Tri Puji Antoro, lengkap dengan masalah, solusi, dan arsitekturnya.',
+};
 
-export default async function Projects() {
-  const repos = await getPublicRepos();
+export default function Projects() {
   return (
-    <>
-      <Navbar />
-      <main>
-        <header className="page-head">
-          <h1>Proyek</h1>
-          <p>Aplikasi web, integrasi AI, dan eksperimen yang saya bangun. Buka salah satunya untuk melihat tujuan, fitur, dan yang masih perlu dikerjakan.</p>
+    <Page>
+      <main id="isi">
+        <header className={css.head}>
+          <h1 className="giant">Karya</h1>
+          <p className="lead">Garis di tiap baris adalah teknologi yang membentuknya, dari tampilan di sisi merah sampai AI di sisi ungu.</p>
         </header>
-        <div className="panels">
-          {projects.map((project) => <ProjectPanel key={project.slug} project={project} />)}
-        </div>
-        <Archive repos={repos} />
+        <Index projects={projects} />
+        <Archive />
       </main>
-      <Footer />
-    </>
+      <Closing />
+    </Page>
   );
 }

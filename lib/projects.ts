@@ -1,143 +1,298 @@
-export type ProjectCategory = "Commerce" | "Editorial" | "Platform" | "Creative" | "Data" | "Productivity" | "AI Integration";
+/**
+ * All project content lives here. To add a project, copy one entry, change the text and put a screenshot in `public/work`.
+ * Everything else follows: its light on the floor comes from the screenshot, its spectrum from `stack`,
+ * and the diagram on its page from `path`. Without an image the spectrum takes the place of the screenshot.
+ * Every project gets the same space. The order below is the order on the site.
+ */
+export type Shot = { src: string; width: number; height: number; alt: string; note?: string };
+
+/** One place a request passes through. `stops` says what is turned away there. */
+export type Step = { at: string; does: string; stops?: string };
 
 export type Project = {
   slug: string;
   name: string;
   headline: string;
   summary: string;
-  category: ProjectCategory;
+  category: string;
   year: string;
   stack: string[];
   repo: string;
   live?: string;
-  objective: string;
+  image?: Shot;
+  detail?: Shot;
+  problem: string;
+  solution: string;
+  path: { title: string; steps: Step[] };
+  decisions: { title: string; detail: string }[];
   contribution: string;
-  highlights: string[];
-  nextSteps: string[];
+  status: string;
+  next: string[];
 };
+
+const shot = (file: string, width: number, height: number, alt: string, note?: string): Shot => ({ src: `/work/${file}.webp`, width, height, alt, note });
 
 export const projects: Project[] = [
   {
-    slug: "stryde",
-    name: "STRYDE",
-    headline: "Sebuah toko sepatu dengan pengalaman belanja modern.",
-    summary: "Eksplorasi platform e-commerce sepatu: katalog, detail produk, keranjang, checkout, dan dashboard admin.",
-    category: "Commerce", year: "2026", stack: ["Next.js", "TypeScript", "Supabase", "Tailwind"],
-    repo: "https://github.com/Torrayz/tokosepatu",
-    objective: "Mencoba merancang pengalaman belanja yang terasa premium tetapi tetap mudah digunakan di perangkat mobile.",
-    contribution: "Eksplorasi struktur storefront, halaman produk, keranjang, akun, dan alur dashboard admin dalam satu aplikasi.",
-    highlights: ["Katalog dan halaman detail produk", "Checkout dan riwayat pemesanan", "Dashboard admin dan pengelolaan produk", "Penerapan Supabase Auth dan PostgreSQL"],
-    nextSteps: ["Audit checkout end-to-end", "Pengujian stok dan otorisasi", "Optimasi gambar dan performa mobile"]
+    slug: 'stryde',
+    name: 'STRYDE',
+    headline: 'Toko sepatu yang menghitung stok per ukuran.',
+    summary: 'Toko online dari katalog sampai pesanan selesai, lengkap dengan ruang admin untuk memeriksa pembayaran.',
+    category: 'Toko online',
+    year: '2026',
+    stack: ['Next.js', 'TypeScript', 'Tailwind CSS', 'Supabase', 'PostgreSQL'],
+    repo: 'https://github.com/Torrayz/tokosepatu',
+    image: shot('stryde', 1920, 1035, 'Halaman depan STRYDE dengan sepatu lari hitam dan kuning'),
+    detail: shot('stryde-pesanan', 1600, 815, 'Halaman pesanan STRYDE dengan lima tahap status dan ringkasan pembayaran', 'Halaman pesanan dengan data contoh. Pembeli melihat tahap pesanannya di sini.'),
+    problem: 'Sepatu dijual per ukuran, jadi stoknya juga harus dihitung per ukuran. Pembayaran lewat transfer pun masih perlu diperiksa orang sebelum barang dikirim.',
+    solution: 'Semua keputusan penting terjadi di server. Pesanan baru dibuat setelah pembeli login dan stok tiap ukuran cukup. Bukti transfer diunggah ke pesanan itu, lalu admin yang memastikan uangnya masuk.',
+    path: {
+      title: 'Perjalanan satu pesanan',
+      steps: [
+        { at: 'Login', does: 'Middleware memeriksa sesi sebelum keranjang dan checkout terbuka.', stops: 'Belum masuk, diarahkan ke halaman login' },
+        { at: 'Stok', does: 'Server mencocokkan jumlah pesanan dengan stok ukuran yang dipilih.', stops: 'Stok kurang, pesanan tidak dibuat' },
+        { at: 'Pesanan', does: 'Nama, harga, dan gambar produk disalin ke pesanan, lalu stok dikurangi.' },
+        { at: 'Bukti transfer', does: 'Admin memeriksa bukti yang diunggah pembeli.', stops: 'Bukti ditolak, pembeli bisa mengunggah lagi' },
+        { at: 'Pengiriman', does: 'Status dan nomor resi terlihat di halaman pesanan.' },
+      ],
+    },
+    decisions: [
+      { title: 'Harga ikut tersimpan di pesanan', detail: 'Kalau harga produk berubah besok, riwayat pesanan lama tetap menampilkan harga saat dibeli.' },
+      { title: 'Stok tidak bisa minus', detail: 'Fungsi di database hanya mengurangi stok kalau jumlahnya masih cukup.' },
+      { title: 'Tidak ada pesanan kosong', detail: 'Kalau isi pesanan gagal disimpan, pesanannya ikut dihapus.' },
+      { title: 'Halaman admin mengikuti peran', detail: 'Alamat /admin baru terbuka setelah peran akun dicek di database.' },
+    ],
+    contribution: 'Tampilan toko, skema database dan aturan aksesnya, alur checkout, serta ruang admin.',
+    status: 'Kodenya terbuka di GitHub. Belum ada alamat publiknya.',
+    next: ['Audit checkout dari awal sampai akhir', 'Uji stok dan hak akses', 'Ringankan gambar untuk HP'],
   },
   {
-    slug: "madura-store",
-    name: "Madura Store",
-    headline: "Mengangkat resep Madura menjadi pengalaman digital.",
-    summary: "Website eksplorasi resep khas Madura dengan pencarian, koleksi favorit, dan sumber data Supabase.",
-    category: "Creative", year: "2026", stack: ["Vite", "JavaScript", "Supabase", "CSS"],
-    repo: "https://github.com/Torrayz/Torrayz.github.io", live: "https://madura-store-xi.vercel.app",
-    objective: "Membuat katalog resep yang memberi ruang bagi identitas kuliner daerah dan lebih mudah dieksplorasi.",
-    contribution: "Merancang halaman discovery, daftar resep, fitur favorit lokal, dan integrasi data resep yang dipublikasikan.",
-    highlights: ["Katalog resep berbasis database", "Pencarian dan navigasi resep", "Favorit serta daftar belanja lokal", "Tampilan responsif untuk perangkat mobile"],
-    nextSteps: ["Perluasan data resep terverifikasi", "Pengujian admin dan aksesibilitas", "Optimasi visual mobile"]
+    slug: 'madura-store',
+    name: 'Madura Store',
+    headline: 'Buku resep yang tetap terisi saat database tidak menjawab.',
+    summary: 'Kumpulan resep Nusantara dengan favorit, daftar belanja, dan ide masak dari bahan yang ada di dapur.',
+    category: 'Resep',
+    year: '2026',
+    stack: ['Vite', 'JavaScript', 'CSS', 'Supabase'],
+    repo: 'https://github.com/Torrayz/Torrayz.github.io',
+    live: 'https://madura-store-xi.vercel.app',
+    image: shot('madura-store', 1920, 1147, 'Halaman depan Madura Store dengan foto nasi goreng'),
+    detail: shot('madura-store-bahan', 1600, 764, 'Pencari resep berdasarkan bahan: telur, nasi, dan bawang putih', 'Pencari bahan. Tulis isi dapurmu, resep yang paling cocok muncul lebih dulu.'),
+    problem: 'Saya ingin katalog resep yang memberi ruang bagi masakan daerah dan tetap bisa dipakai saat sumber datanya sedang tidak tersedia.',
+    solution: 'Enam resep ikut di dalam aplikasi, jadi halaman langsung terisi. Resep terbitan dari Supabase diperiksa dulu, lalu digabungkan ke daftar yang sudah tampil.',
+    path: {
+      title: 'Perjalanan resep ke layar',
+      steps: [
+        { at: 'Resep bawaan', does: 'Enam resep langsung tampil tanpa menunggu jaringan.' },
+        { at: 'Supabase', does: 'Resep yang sudah terbit diambil di belakang layar.', stops: 'Lewat 8 detik, resep bawaan yang dipakai' },
+        { at: 'Pemeriksaan', does: 'Bentuk setiap resep dicek satu per satu.', stops: 'Data yang tidak lengkap dilewati' },
+        { at: 'Penggabungan', does: 'Resep dengan alamat yang sama tidak muncul dua kali.' },
+        { at: 'Layar', does: 'Teksnya ditampilkan sebagai teks biasa, bukan kode.' },
+      ],
+    },
+    decisions: [
+      { title: 'Favorit tanpa akun', detail: 'Favorit, daftar belanja, dan progres memasak disimpan di browser dan ikut berubah di tab lain.' },
+      { title: 'Urutan yang masuk akal', detail: 'Pencari bahan mengurutkan resep dari bahan yang paling banyak cocok, lalu dari waktu masak tersingkat.' },
+      { title: 'Setiap resep punya alamat', detail: 'Satu resep bisa langsung dibagikan lewat tautannya.' },
+    ],
+    contribution: 'Halaman resep, pencari bahan, penyimpanan lokal, dan sambungan ke data resep.',
+    status: 'Sudah bisa dibuka publik. Kodenya diuji otomatis setiap ada perubahan.',
+    next: ['Tambah resep yang sudah dicek', 'Uji ruang admin dan aksesibilitas', 'Rapikan tampilan HP'],
   },
   {
-    slug: "newshub",
-    name: "NewsHub",
-    headline: "Ruang redaksi digital untuk ide dan tulisan.",
-    summary: "Eksperimen CMS artikel dengan alur draft, publikasi, autentikasi editor, dan pengelolaan konten.",
-    category: "Editorial", year: "2026", stack: ["React", "Vite", "Supabase", "PostgreSQL"],
-    repo: "https://github.com/Torrayz/pemprograman2_13nov", live: "https://newshub-torray.vercel.app",
-    objective: "Membawa latihan PHP/MySQL menjadi studio editorial berbasis React yang lebih mudah di-hosting.",
-    contribution: "Membangun ulang antarmuka editorial dan menghubungkannya dengan artikel, autentikasi, serta izin berbasis role.",
-    highlights: ["Studio penulisan dan pengeditan artikel", "Status draft dan publikasi", "Akses berbasis role melalui RLS", "Migrasi struktur data ke PostgreSQL"],
-    nextSteps: ["Pengujian editor multi-akun", "Validasi publikasi end-to-end", "Penyempurnaan editor rich text"]
+    slug: 'newshub',
+    name: 'NewsHub',
+    headline: 'Ruang redaksi dengan draf, penerbitan, dan peran editor.',
+    summary: 'Tempat menulis dan menerbitkan artikel. Pembaca hanya melihat yang sudah terbit.',
+    category: 'Media',
+    year: '2026',
+    stack: ['React', 'Vite', 'Supabase', 'PostgreSQL'],
+    repo: 'https://github.com/Torrayz/pemprograman2_13nov',
+    live: 'https://newshub-torray.vercel.app',
+    image: shot('newshub', 1920, 1200, 'Halaman depan NewsHub dengan artikel pilihan'),
+    detail: shot('newshub-studio', 1600, 1000, 'Studio NewsHub dengan daftar draf dan artikel terbit', 'Studio editor dalam mode demo. Draf dan artikel terbit dikelola di satu tempat.'),
+    problem: 'Versi pertamanya latihan kuliah dengan PHP dan MySQL. Saya ingin ruang redaksi yang lebih mudah dipasang, dengan batas yang jelas antara pembaca dan editor.',
+    solution: 'Tampilannya saya bangun ulang dengan React dan datanya pindah ke PostgreSQL. Izin membaca, menulis, dan menghapus ditegakkan oleh database, bukan oleh tombol yang disembunyikan.',
+    path: {
+      title: 'Perjalanan satu tulisan',
+      steps: [
+        { at: 'Draf', does: 'Editor menulis dan menyimpan, belum ada pembaca yang melihat.' },
+        { at: 'Peran', does: 'Database mengecek peran akun sebelum menyimpan.', stops: 'Bukan editor, tulisan tidak tersimpan' },
+        { at: 'Bukti simpan', does: 'Database mengirim balik artikel yang benar-benar berubah.', stops: 'Tidak ada yang berubah, dilaporkan gagal' },
+        { at: 'Terbit', does: 'Status artikel berubah menjadi terbit.', stops: 'Draf tidak pernah terkirim ke pembaca' },
+        { at: 'Halaman baca', does: 'Isi artikel ditampilkan sebagai teks biasa.' },
+      ],
+    },
+    decisions: [
+      { title: 'Mode demo yang mengaku demo', detail: 'Tanpa database, aplikasi memakai artikel contoh dan menyebutnya dengan jelas. Mode sungguhan tidak diam-diam berganti ke data contoh.' },
+      { title: 'Berhasil harus ada buktinya', detail: 'Pesan sukses baru muncul kalau ada artikel yang berubah di database.' },
+      { title: 'Menghapus lebih ketat dari menulis', detail: 'Editor bisa menulis. Hanya pemilik dan admin yang bisa menghapus.' },
+    ],
+    contribution: 'Tampilan jurnal dan studio, pemindahan data ke PostgreSQL, aturan akses, dan pengujiannya.',
+    status: 'Sudah bisa dibuka publik. Studionya bisa dicoba tanpa akun lewat mode demo.',
+    next: ['Uji beberapa akun editor sekaligus', 'Periksa alur terbit dari awal sampai akhir', 'Lengkapi editor teksnya'],
   },
   {
-    slug: "mister-komputer",
-    name: "Mister Komputer",
-    headline: "Belajar keterampilan digital dalam satu platform.",
-    summary: "Prototipe kursus digital dengan katalog, pendaftaran, akun pengguna, dan simulasi review pembayaran.",
-    category: "Platform", year: "2026", stack: ["React", "Vite", "Supabase", "PostgreSQL"],
-    repo: "https://github.com/Torrayz/pemprograman2_21des", live: "https://mister-komputer-torray.vercel.app",
-    objective: "Menyederhanakan sistem kursus lama menjadi aplikasi modern dengan akses akun dan katalog yang mudah dicari.",
-    contribution: "Migrasi tampilan dari PHP menjadi React serta pemisahan hak akses, data kursus, dan proses pembayaran demo.",
-    highlights: ["Katalog kursus dan informasi program", "Pendaftaran per akun", "Dashboard pengelolaan kursus", "Alur pembayaran simulasi yang tidak otomatis lunas"],
-    nextSteps: ["Pengujian pembayaran simulasi", "Validasi peran admin", "Penyempurnaan pengalaman belajar"]
+    slug: 'mister-komputer',
+    name: 'Mister Komputer',
+    headline: 'Kursus komputer yang tidak pernah menandai lunas sendiri.',
+    summary: 'Katalog kursus, pendaftaran per akun, dan simulasi pembayaran yang ditinjau admin.',
+    category: 'Kursus',
+    year: '2026',
+    stack: ['React', 'Vite', 'Supabase', 'PostgreSQL'],
+    repo: 'https://github.com/Torrayz/pemprograman2_21des',
+    live: 'https://mister-komputer-torray.vercel.app',
+    image: shot('mister-komputer', 1920, 927, 'Halaman depan Mister Komputer'),
+    detail: shot('mister-komputer-katalog', 1600, 911, 'Katalog Mister Komputer dengan enam program kursus', 'Enam kursus contoh dari tugas aslinya. Harganya hanya ilustrasi.'),
+    problem: 'Versi lamanya berupa halaman PHP dengan MySQL dan Docker. Katalog, akun, dan pembayaran perlu dipisah supaya hak aksesnya jelas.',
+    solution: 'React mengurus katalog dan ruang belajar, Supabase mengurus akun dan data. Permintaan pembayaran hanya bisa masuk lewat satu fungsi database yang memeriksa isinya.',
+    path: {
+      title: 'Perjalanan satu pendaftaran',
+      steps: [
+        { at: 'Katalog', does: 'Enam kursus bisa dilihat tanpa akun.' },
+        { at: 'Akun', does: 'Pendaftaran terikat pada akun yang sedang masuk.', stops: 'Belum masuk, diminta login dulu' },
+        { at: 'Pendaftaran', does: 'Satu akun hanya bisa mendaftar satu kali di tiap kursus.', stops: 'Pendaftaran ganda ditolak database' },
+        { at: 'Permintaan bayar', does: 'Browser hanya mengirim pendaftaran dan metode bayar, bukan nominalnya.' },
+        { at: 'Tinjauan admin', does: 'Pemilik atau admin menyetujui satu per satu.', stops: 'Belum ditinjau, statusnya tetap menunggu' },
+      ],
+    },
+    decisions: [
+      { title: 'Tidak ada yang otomatis lunas', detail: 'Pembayarannya simulasi. Setiap permintaan mulai dari status menunggu.' },
+      { title: 'Satu pintu untuk pembayaran', detail: 'Aplikasi tidak menulis langsung ke tabel pembayaran. Semuanya lewat fungsi yang sama.' },
+      { title: 'Tanpa data orang lain', detail: 'Yang dipindahkan dari versi lama hanya enam kursus contoh, bukan data penggunanya.' },
+    ],
+    contribution: 'Pemindahan dari PHP ke React, pembagian hak akses, data kursus, dan alur pembayaran simulasi.',
+    status: 'Sudah bisa dibuka publik sebagai purwarupa. Tidak memproses uang sungguhan.',
+    next: ['Uji alur pembayaran simulasi', 'Periksa ulang peran admin', 'Lengkapi pengalaman belajarnya'],
   },
   {
-    slug: "torray-student",
-    name: "Torray Student",
-    headline: "Ruang kerja akademik yang lebih teratur.",
-    summary: "Manajemen data mahasiswa dan perencana tugas akademik dengan autentikasi dan penyimpanan privat.",
-    category: "Productivity", year: "2026", stack: ["Vite", "JavaScript", "Supabase", "Auth"],
-    repo: "https://github.com/Torrayz/Torrayweb", live: "https://torray-student.vercel.app",
-    objective: "Mengubah latihan CRUD mahasiswa menjadi workspace pribadi yang lebih mudah digunakan.",
-    contribution: "Dashboard mahasiswa, profil, form CRUD, filter, ekspor CSV, dan kartu perencanaan tugas demo.",
-    highlights: ["CRUD data mahasiswa", "Profil akademik dan daftar tugas", "Ekspor CSV", "RLS per akun pengguna"],
-    nextSteps: ["CRUD tugas secara menyeluruh", "Pengingat tenggat", "Pengujian privasi antar akun"]
+    slug: 'torray-student',
+    name: 'Torray Student',
+    headline: 'Catatan akademik yang hanya terbuka untuk pemiliknya.',
+    summary: 'Ruang kerja untuk data mahasiswa, profil, dan tugas kuliah. Tiap akun punya datanya sendiri.',
+    category: 'Akademik',
+    year: '2026',
+    stack: ['Vite', 'JavaScript', 'CSS', 'Supabase'],
+    repo: 'https://github.com/Torrayz/Torrayweb',
+    live: 'https://torray-student.vercel.app',
+    image: shot('torray-student', 1920, 1049, 'Pratinjau ruang kerja Torray Student dengan daftar tugas contoh'),
+    problem: 'Ini berawal dari latihan tambah, ubah, dan hapus data mahasiswa. Supaya layak dipakai sendiri, datanya perlu pemilik, riwayat, dan tempat untuk tugas kuliah.',
+    solution: 'Setiap data terikat pada akun pembuatnya lewat aturan di database. Riwayat perubahan juga ditulis oleh database, bukan oleh tampilan yang bisa dilewati.',
+    path: {
+      title: 'Perjalanan satu data mahasiswa',
+      steps: [
+        { at: 'Formulir', does: 'Nama, program studi, dan status diisi di satu tempat.' },
+        { at: 'Nomor', does: 'Nomor mahasiswa dicek sebelum disimpan.', stops: 'Sudah terdaftar, data tidak digandakan' },
+        { at: 'Pemilik', does: 'Database mencocokkan data dengan akun yang masuk.', stops: 'Akun lain tidak membaca apa pun' },
+        { at: 'Riwayat', does: 'Setiap perubahan dicatat otomatis oleh database.' },
+        { at: 'Ekspor', does: 'Daftar bisa diunduh sebagai CSV.' },
+      ],
+    },
+    decisions: [
+      { title: 'Riwayat ditulis database', detail: 'Catatan perubahan tetap ada walaupun datanya diubah dari luar tampilan ini.' },
+      { title: 'Pratinjau tanpa data asli', detail: 'Halaman contoh yang bisa dibuka publik memakai nama dan tugas yang disamarkan.' },
+      { title: 'Tanpa framework', detail: 'Tampilannya JavaScript biasa, cukup untuk satu ruang kerja kecil.' },
+    ],
+    contribution: 'Dasbor, profil, formulir data, penyaring, ekspor CSV, dan aturan akses di database.',
+    status: 'Sudah bisa dibuka publik. Ruang kerjanya memerlukan akun.',
+    next: ['Lengkapi pengelolaan tugas', 'Pengingat tenggat', 'Uji privasi antar akun'],
   },
   {
-    slug: "blooming-garden",
-    name: "Blooming Garden",
-    headline: "Eksperimen gerak dan interaksi berbasis CSS.",
-    summary: "Taman bunga animatif dengan motion yang dapat dijeda serta pengalaman yang lebih ramah perangkat mobile.",
-    category: "Creative", year: "2026", stack: ["HTML", "CSS", "JavaScript"],
-    repo: "https://github.com/Torrayz/bunga",
-    objective: "Mempelajari bagaimana motion dan komposisi visual bisa membentuk pengalaman digital yang sederhana tetapi ekspresif.",
-    contribution: "Pemulihan animasi, kontrol jeda/lanjut, dan penyesuaian preferensi gerak sistem.",
-    highlights: ["CSS flower motion", "Kontrol pause dan resume", "Dukungan prefers-reduced-motion", "Tampilan mobile yang diperbarui"],
-    nextSteps: ["Visual QA lintas browser", "Optimasi performa animasi", "Eksperimen theme variants"]
-  }
+    slug: 'blooming-garden',
+    name: 'Blooming Garden',
+    headline: 'Taman bunga yang digambar dan digerakkan dengan CSS.',
+    summary: 'Bunga, cahaya, dan rumput dari lapisan CSS. Gerakannya bisa dijeda kapan saja.',
+    category: 'Animasi',
+    year: '2026',
+    stack: ['HTML', 'CSS', 'JavaScript'],
+    repo: 'https://github.com/Torrayz/bunga',
+    image: shot('blooming-garden', 1920, 1200, 'Bunga berwarna toska yang digambar dengan CSS, dengan tombol jeda animasi'),
+    problem: 'Satu aturan CSS di akhir berkas menghentikan semua animasi. Tamannya muncul, tetapi tidak pernah mekar.',
+    solution: 'Aturan itu sekarang hanya berlaku saat pengunjung menekan jeda. Musik yang menyala sendiri saya hapus, dan taman mengikuti preferensi gerak dari perangkat.',
+    path: {
+      title: 'Perjalanan satu gerakan',
+      steps: [
+        { at: 'Lapisan', does: 'Kelopak, daun, dan rumput disusun dari elemen CSS.' },
+        { at: 'Preferensi gerak', does: 'Pengaturan perangkat dibaca sebelum animasi mulai.', stops: 'Gerak dikurangi, taman mulai dalam keadaan diam' },
+        { at: 'Tombol jeda', does: 'Pengunjung bisa berhenti dan melanjutkan.', stops: 'Dijeda, semua lapisan berhenti bersama' },
+        { at: 'Taman', does: 'Bunga, cahaya, dan rumput bergerak dalam satu irama.' },
+      ],
+    },
+    decisions: [
+      { title: 'Jeda untuk semua', detail: 'Tombolnya menghentikan seluruh taman, bukan sebagian lapisan saja.' },
+      { title: 'Tidak ada suara mendadak', detail: 'Halaman tidak lagi memutar musik tanpa diminta.' },
+      { title: 'Tanpa gambar', detail: 'Bentuk bunganya dibuat dari CSS, bukan dari berkas gambar.' },
+    ],
+    contribution: 'Pemulihan animasi, tombol jeda, dan penyesuaian untuk HP serta preferensi gerak.',
+    status: 'Kodenya terbuka di GitHub. Belum ada alamat publiknya.',
+    next: ['Periksa di beberapa browser', 'Ringankan animasinya', 'Coba variasi warna'],
+  },
+  {
+    slug: 'idx-screener',
+    name: 'IDX Screener Pro',
+    headline: 'Penyaring saham Indonesia untuk web dan Android.',
+    summary: 'Grafik harga, indikator teknikal, dan latihan transaksi. Hitungannya berjalan di server Python.',
+    category: 'Data pasar',
+    year: '2026',
+    stack: ['Vite', 'JavaScript', 'Python', 'FastAPI', 'SQLite'],
+    repo: 'https://github.com/Torrayz/screnidx',
+    image: shot('idx-screener', 1880, 1050, 'Grafik harga BBCA dan daftar pantauan di IDX Screener Pro'),
+    detail: shot('idx-screener-grafik', 930, 700, 'Daftar pantauan saham perbankan dan grafik harga enam bulan', 'Daftar pantauan dan grafik enam bulan dari tangkapan layar di repositorinya.'),
+    problem: 'Sumber data pasar bisa lambat dan membatasi permintaan. Kalau semua hitungan dilakukan di HP, tampilannya ikut berat.',
+    solution: 'Server FastAPI mengambil data, menyimpannya sebentar, dan menghitung indikatornya. Web dan aplikasi Android memakai tampilan yang sama dan tinggal menggambar hasilnya.',
+    path: {
+      title: 'Perjalanan satu permintaan data',
+      steps: [
+        { at: 'Tampilan', does: 'Pengguna memilih saham dan rentang waktu.' },
+        { at: 'Sesi', does: 'Web memakai cookie, Android memakai token.', stops: 'Tanpa sesi, permintaan ditolak' },
+        { at: 'Cache', does: 'Data yang masih segar langsung dipakai lagi.' },
+        { at: 'Mesin hitung', does: 'RSI, MACD, dan ukuran risiko dihitung dengan pandas.' },
+        { at: 'Grafik', does: 'Hasilnya digambar di layar pengguna.' },
+      ],
+    },
+    decisions: [
+      { title: 'Kesimpulan yang bisa diulang', detail: 'Agen risetnya memakai aturan tetap dan bawaannya tidak memanggil model bahasa.' },
+      { title: 'Satu tampilan, dua perangkat', detail: 'Aplikasi Android membungkus tampilan web yang sama dengan Tauri dan Rust.' },
+      { title: 'Latihan tanpa uang', detail: 'Transaksi latihan disimpan di SQLite dan tidak terhubung ke bursa.' },
+      { title: 'Kata sandi di-hash', detail: 'Server menyimpan hasil scrypt, bukan kata sandinya.' },
+    ],
+    contribution: 'Pemisahan tampilan dan API, mesin hitung, latihan transaksi, serta pembungkus Android.',
+    status: 'Eksperimen pribadi untuk belajar. Hasilnya bukan saran investasi.',
+    next: ['Periksa ketepatan sumber data', 'Uji kecepatan dan cache', 'Audit keandalan API'],
+  },
+  {
+    slug: 'opencode-agentrouter',
+    name: 'OpenCode + AgentRouter',
+    headline: 'Proxy lokal yang menjaga percakapan agen tetap utuh.',
+    summary: 'Penghubung OpenCode dan AgentRouter. Jawaban model mengalir begitu tiap bagian tiba.',
+    category: 'Integrasi AI',
+    year: '2026',
+    stack: ['Node.js', 'LLM API', 'PowerShell'],
+    repo: 'https://github.com/Torrayz/opencode-agentrouter',
+    problem: 'Satu percakapan dengan agen coding bisa memuat teks, gambar, dan hasil pemanggilan alat. Formatnya perlu disesuaikan untuk API model tanpa kehilangan konteks itu.',
+    solution: 'Proxy Node.js di komputer sendiri menyusun teks menjadi transkrip. Gambar dan hasil alat tetap dikirim terpisah, dan balasannya diteruskan tanpa menunggu selesai.',
+    path: {
+      title: 'Perjalanan satu permintaan',
+      steps: [
+        { at: 'OpenCode', does: 'Mengirim teks, gambar, dan hasil alat.' },
+        { at: 'Pemeriksaan', does: 'Ukuran dan isi permintaan dicek dulu.', stops: 'Di atas 32 MB atau tidak sah, ditolak' },
+        { at: 'Transkrip', does: 'Teks disusun ulang, gambar dan hasil alat dibiarkan terpisah.' },
+        { at: 'AgentRouter', does: 'Permintaan diteruskan ke model.', stops: 'Sambungan putus, pengguna mendapat pesan yang aman' },
+        { at: 'Balasan', does: 'Setiap bagian jawaban langsung diteruskan ke OpenCode.' },
+      ],
+    },
+    decisions: [
+      { title: 'Hanya untuk komputer sendiri', detail: 'Proxy mendengarkan di 127.0.0.1, jadi tidak bisa dihubungi dari perangkat lain.' },
+      { title: 'Berhenti saat pengguna berhenti', detail: 'Kalau sambungan ditutup, permintaan ke model ikut dibatalkan.' },
+      { title: 'Pemasangan yang hati-hati', detail: 'Skrip PowerShell membuat cadangan dan mempertahankan komentar di berkas konfigurasi.' },
+    ],
+    contribution: 'Proxy, skrip pemasangan untuk Windows, dan pengujian dengan server tiruan.',
+    status: 'Sembilan pengujian lolos di Linux. Beberapa perilaku di Windows belum diverifikasi.',
+    next: ['Uji startup setelah login ulang di Windows', 'Periksa pemanggilan alat di Windows', 'Uji pemulihan kalau proxy berhenti'],
+  },
 ];
 
-export const idxScreener: Project = {
-  slug:'idx-screener', name:'IDX Screener Pro',
-  headline:'Membuat penyaringan data pasar menjadi lebih terstruktur.',
-  summary:'Eksperimen frontend Vite dan API Python untuk menampilkan dan menganalisis informasi saham IDX.',
-  category:'Data',year:'2026',stack:['Vite','Python','FastAPI'],
-  repo:'https://github.com/Torrayz/screnidx',
-  objective:'Menyederhanakan eksplorasi data dan kriteria pencarian saham di dalam antarmuka yang fokus.',
-  contribution:'Eksperimen pemisahan frontend dan layanan API untuk memproses serta menampilkan informasi penyaringan.',
-  highlights:['Antarmuka screening responsif','Pemisahan frontend dan backend API','Filter eksplorasi data','Fokus pada keterbacaan data'],
-  nextSteps:['Validasi sumber dan ketepatan data','Pengujian performa dan caching','Audit reliabilitas API']
-};
-export const agentRouter: Project = {
-  slug: 'opencode-agentrouter',
-  name: 'OpenCode + AgentRouter',
-  headline: 'Bagaimana cara menghubungkan OpenCode ke AgentRouter tanpa kehilangan konteks percakapan?',
-  summary: 'Saya membuat proxy lokal agar pengguna OpenCode bisa membaca jawaban model AI tanpa menunggu seluruh respons selesai.',
-  category: 'AI Integration',
-  year: '2026',
-  stack: ['Node.js', 'Responses API', 'PowerShell'],
-  repo: 'https://github.com/Torrayz/opencode-agentrouter',
-  objective: 'Saat memakai agen coding, satu percakapan bisa memuat teks, gambar, dan hasil pemanggilan alat. Tantangannya adalah menyesuaikan format pesan untuk API model tanpa kehilangan konteks tersebut.',
-  contribution: 'Saya membuat proxy Node.js yang menyusun teks percakapan menjadi transkrip. Gambar dan hasil pemanggilan alat tetap dikirim terpisah. Proxy meneruskan balasan ke OpenCode begitu tiap bagian diterima.',
-  highlights: [
-    'Skrip PowerShell untuk konfigurasi dan startup saat login Windows',
-    'Pemeriksaan koneksi lokal tanpa mengirim permintaan ke model',
-    'Pengujian streaming, penolakan akses, dan kegagalan koneksi dengan server simulasi',
-  ],
-  nextSteps: [
-    'Uji startup setelah keluar dan masuk kembali ke Windows',
-    'Periksa pemanggilan alat dalam sesi OpenCode di Windows',
-    'Uji pemulihan layanan jika proses proxy berhenti',
-  ],
-};
-projects.push(idxScreener, agentRouter);
+export const getProject = (slug: string) => projects.find((project) => project.slug === slug);
 
-/** Each project brings its own colour and a real capture. The site around them stays neutral. */
-export type Look = { field: string; ink: string; image?: { src: string; width: number; height: number; alt: string } };
-const shot = (slug: string, height: number, alt: string) => ({ src: `/work/${slug}.webp`, width: 1920, height, alt });
-export const looks: Record<string, Look> = {
-  stryde: { field: '#d2f01c', ink: '#111212', image: { src: '/work/stryde.webp', width: 840, height: 432, alt: 'Sepatu lari hitam dan kuning dari katalog STRYDE' } },
-  newshub: { field: '#d3dfc0', ink: '#111212', image: shot('newshub', 1067, 'Halaman depan NewsHub dengan artikel pilihan') },
-  'madura-store': { field: '#a93c2a', ink: '#ffffff', image: shot('madura-store', 1067, 'Halaman depan Madura Store dengan resep nasi goreng') },
-  'idx-screener': { field: '#2352dc', ink: '#ffffff', image: { ...shot('idx-screener', 1063, 'Grafik harga BBCA dan daftar pantauan di IDX Screener Pro'), width: 1910 } },
-  'mister-komputer': { field: '#f0b250', ink: '#111212', image: shot('mister-komputer', 747, 'Halaman depan Mister Komputer') },
-  'torray-student': { field: '#c9cefa', ink: '#111212', image: shot('torray-student', 1067, 'Halaman masuk Torray Student') },
-  'blooming-garden': { field: '#030d0d', ink: '#ffffff', image: shot('blooming-garden', 1067, 'Bunga berwarna toska yang digambar dengan CSS') },
-  'opencode-agentrouter': { field: '#111212', ink: '#ffffff' },
-};
-export const getLook = (slug: string): Look => looks[slug] ?? { field: '#111212', ink: '#ffffff' };
-export function getProject(slug:string){return projects.find(p=>p.slug===slug)};
+/** The project after this one, starting again from the top at the end. */
+export const nextProject = (slug: string) => projects[(projects.findIndex((project) => project.slug === slug) + 1) % projects.length];

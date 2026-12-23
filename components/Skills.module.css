@@ -1,0 +1,27 @@
+/* Each scene is taller than the screen: the text holds still while the camera rests, then makes room for the next letter. */
+.scene { display: flex; align-items: flex-end; height: 158svh; padding: 0 var(--edge) clamp(2rem, 7vh, 4.5rem); }
+.text { position: sticky; bottom: clamp(2rem, 7vh, 4.5rem); width: min(33rem, 40vw); opacity: var(--near, 1); }
+.text h2 { margin-left: -0.04em; }
+.text :global(.lead) { margin-top: 1.4rem; }
+.tools { display: flex; flex-wrap: wrap; gap: 0.7rem 1.5rem; margin-top: 1.7rem; }
+.tools li { display: flex; align-items: center; gap: 0.65rem; }
+.tools li::before { content: ''; width: 3px; height: 1.15em; background: var(--c); }
+.optics { margin-top: 1.9rem; font-size: var(--t-small); line-height: 1.5; color: var(--soft); max-width: 30rem; }
+
+@media (max-width: 54rem) and (max-aspect-ratio: 5/4), (max-aspect-ratio: 86/100) {
+  .scene { height: 152svh; }
+  .text { width: 100%; max-width: 36rem; bottom: 2.25rem; }
+  /* Shade behind the text, as tall as the text. */
+  .text::before { content: ''; position: absolute; z-index: -1; inset: -7rem auto -2.25rem calc(var(--edge) * -1); width: 100vw; background: linear-gradient(transparent, rgb(4 6 7 / 0.42) 7rem, rgb(4 6 7 / 0.8) 12rem); }
+  .text :global(.lead) { margin-top: 1rem; font-size: 1.0625rem; }
+  .tools { gap: 0.55rem 1.2rem; margin-top: 1.25rem; font-size: 1rem; }
+  .optics { margin-top: 1.25rem; }
+}
+/* Phones on their side: the letter keeps the right half, the text says the essentials. */
+@media (max-height: 32rem) and (min-aspect-ratio: 5/4) {
+  .text { bottom: 1.25rem; width: 46vw; }
+  .text::before { content: ''; position: absolute; z-index: -1; inset: -3rem -7rem -1.25rem calc(var(--edge) * -1); background: linear-gradient(90deg, rgb(4 6 7 / 0.82) 62%, transparent); mask-image: linear-gradient(transparent, #000 4rem); }
+  .text :global(.lead) { margin-top: 0.7rem; font-size: 1rem; }
+  .tools { gap: 0.35rem 1.1rem; margin-top: 0.9rem; font-size: 0.9375rem; }
+  .optics { display: none; }
+}

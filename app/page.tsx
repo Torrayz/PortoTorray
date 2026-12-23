@@ -1,45 +1,47 @@
 import Link from 'next/link';
-import { Navbar } from '@/components/Navbar';
+import { Closing } from '@/components/Closing';
+import { Film } from '@/components/Film';
+import { Gallery } from '@/components/Gallery';
 import { Hero } from '@/components/Hero';
-import { Parallax } from '@/components/Parallax';
-import { ProjectIndex } from '@/components/ProjectIndex';
-import { Footer } from '@/components/Footer';
+import { Page } from '@/components/Page';
+import { Path } from '@/components/Path';
+import { Portrait } from '@/components/Portrait';
+import { Skills } from '@/components/Skills';
+import { Spectrum } from '@/components/Spectrum';
 import { profile } from '@/content/profile';
 import { projects } from '@/lib/projects';
+import { linesOf } from '@/lib/spectrum';
+import css from './page.module.css';
+
+/** Which projects use a technology, keyed by its name in the spectrum. */
+const uses: Record<string, { slug: string; name: string }[]> = {};
+for (const { slug, name, stack } of projects) for (const line of linesOf(stack)) (uses[line.name] ??= []).push({ slug, name });
 
 export default function Home() {
   return (
-    <>
-      <Navbar />
-      <main>
-        <Hero />
-        <section className="me" id="tentang">
-          <Parallax className="me-photo">
-            <div className="me-panel" />
-            <img src="/portrait.webp" width="1200" height="1800" loading="lazy" alt="Tri Puji Antoro mengenakan jaket kulit hitam" />
-          </Parallax>
-          <div className="me-copy">
-            <h2>{profile.name}, biasa dipanggil {profile.nickname}</h2>
-            <p>Saya menggabungkan rekayasa perangkat lunak dengan AI yang bisa dipakai sehari-hari. Sekarang saya mengerjakan alur kerja model bahasa dan platform web untuk {profile.company}.</p>
-            <p>Perusahaan itu saya bangun bersama saudara saya, {profile.partner}. Ia menjabat Direktur, saya {profile.companyRole}. Saya juga sedang menempuh S1 Teknik Informatika di Universitas Pamulang dan meneliti machine learning untuk skripsi.</p>
-            <Link className="btn btn-dark" href="/about">Selengkapnya tentang saya</Link>
+    <Page>
+      <main id="isi">
+        <Film>
+          <Hero />
+          <Skills />
+        </Film>
+        <Spectrum uses={uses} />
+        <Portrait alt={`Potret hitam putih ${profile.name} mengenakan jaket kulit`}>
+          <h2 id="tentang-judul" className="t2">Saya {profile.name}, biasa dipanggil {profile.nickname}</h2>
+          <p>Saya menggabungkan rekayasa perangkat lunak dengan AI yang bisa dipakai sehari-hari. Sekarang saya mengerjakan alur kerja model bahasa dan platform web untuk {profile.company}.</p>
+          <p>Perusahaan itu saya bangun bersama saudara saya, {profile.partner}. Ia menjabat Direktur, saya {profile.companyRole}. Saya juga sedang menempuh S1 Teknik Informatika di Universitas Pamulang dan meneliti machine learning untuk skripsi.</p>
+          <Link className="btn btn-line" href="/about">Selengkapnya tentang saya</Link>
+        </Portrait>
+        <Gallery projects={projects} />
+        <section className={css.process} aria-labelledby="cara-kerja">
+          <div className={css.processHead}>
+            <h2 id="cara-kerja" className="t1">Cara saya bekerja</h2>
+            <p className="lead">Satu ide melewati empat tahap sebelum dirilis. Garis yang jatuh keluar adalah hal yang saya tahan di tahap itu.</p>
           </div>
-        </section>
-        <section className="way">
-          <h2>Dari obrolan pertama sampai rilis</h2>
-          <ol className="deck">
-            {profile.process.map(({ title, detail }) => <li key={title}><h3>{title}</h3><p>{detail}</p></li>)}
-          </ol>
-        </section>
-        <section className="section works">
-          <div className="section-head section-head-solo">
-            <h2>Proyek</h2>
-            <Link className="link" href="/projects">Lihat semua dengan detail</Link>
-          </div>
-          <ProjectIndex projects={projects} />
+          <Path steps={profile.process} label="Empat tahap kerja" />
         </section>
       </main>
-      <Footer />
-    </>
+      <Closing form />
+    </Page>
   );
 }

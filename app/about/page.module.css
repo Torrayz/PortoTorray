@@ -1,0 +1,36 @@
+.head { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 46vw); align-items: end; min-height: 100svh; }
+.photo { grid-column: 2; grid-row: 1; align-self: start; }
+.photo img { width: 100%; height: auto; max-height: 118svh; object-fit: cover; object-position: 50% 12%; mask-image: linear-gradient(#000 74%, transparent 99%); }
+.intro { position: sticky; bottom: 0; grid-column: 1; grid-row: 1; align-self: end; padding: 8rem var(--gap) clamp(2.5rem, 9svh, 6rem) var(--edge); }
+/* The name reaches into the photograph, below the face. */
+.intro h1 { position: relative; z-index: 1; width: max-content; margin-left: -0.03em; font-size: clamp(2.6rem, 6.9vw, 7rem); line-height: 0.98; }
+.intro p { max-width: 33rem; margin-top: 1rem; color: var(--soft); }
+.intro .first { margin-top: 2.2rem; font-size: var(--t-lead); line-height: 1.5; color: var(--text); }
+
+.experience, .fields { padding: var(--section) var(--edge) 0; }
+.experience ul { display: grid; gap: clamp(3rem, 6vw, 5.5rem); margin-top: clamp(3rem, 6vw, 5.5rem); }
+.experience li { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 1rem var(--gap); }
+.experience li p { max-width: 31em; color: var(--soft); }
+.experience .place { margin: 0.45em 0 0.5rem; font-size: var(--t-lead); color: var(--text); }
+
+.fields ul { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(3.5rem, 6vw, 6rem) var(--gap); margin-top: clamp(1.5rem, 3vw, 3rem); }
+.fields li:nth-child(even) { margin-top: clamp(0rem, 11vw, 11rem); }
+.fields li p { max-width: 30em; margin-top: 1rem; color: var(--soft); }
+.fields li .tools { color: var(--text); }
+.fields li .proof { line-height: 1.75; }
+.fields img { width: 100%; height: auto; margin-bottom: 1.75rem; mask-image: linear-gradient(transparent, #000 14%, #000 84%, transparent), linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-composite: intersect; }
+
+.more { padding: var(--section) var(--edge); }
+.more p { max-width: 24em; }
+
+@media (max-width: 60rem) {
+  .head { display: block; min-height: 0; }
+  .photo img { max-height: none; aspect-ratio: 4 / 5; }
+  .intro { position: relative; margin-top: -26vw; padding: 0 var(--edge); }
+  .intro h1 { width: auto; font-size: min(12vw, 6rem); }
+  .experience li { grid-template-columns: 1fr; }
+}
+@media (max-width: 46rem) {
+  .fields ul { grid-template-columns: 1fr; }
+  .fields li:nth-child(even) { margin-top: 0; }
+}

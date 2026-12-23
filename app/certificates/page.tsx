@@ -1,26 +1,26 @@
-export const dynamic = 'force-dynamic';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Navbar } from '@/components/Navbar';
-import { Footer } from '@/components/Footer';
 import { Certificates } from '@/components/Certificates';
+import { Closing } from '@/components/Closing';
+import { Page } from '@/components/Page';
 import { getPublishedCredentials } from '@/lib/supabase';
+import css from '../projects/page.module.css';
 
-export const metadata: Metadata = { title: 'Sertifikat', description: 'Sertifikat yang dipublikasikan oleh Tri Puji Antoro.' };
+export const dynamic = 'force-dynamic';
+export const metadata: Metadata = { title: 'Sertifikat', description: 'Sertifikat yang dipublikasikan oleh Tri Puji Antoro.', alternates: { canonical: '/certificates' } };
 
 export default async function CertificatesPage() {
   const items = await getPublishedCredentials();
   return (
-    <>
-      <Navbar />
-      <main>
-        <header className="page-head">
-          <h1>Sertifikat</h1>
-          <p>Sertifikat ditampilkan di sini setelah dokumennya diperiksa. Dokumen asli disimpan secara privat. <Link className="link" href="/contact">Minta detail</Link></p>
+    <Page>
+      <main id="isi">
+        <header className={css.head}>
+          <h1 className="giant">Sertifikat</h1>
+          <p className="lead">Kacanya menyala setelah dokumennya diperiksa dan dipublikasikan. Dokumen aslinya disimpan secara pribadi. <Link className="link" href="/contact">Tanya detailnya</Link></p>
         </header>
-        <section className="section section-flush"><Certificates items={items} /></section>
+        <Certificates items={items} />
       </main>
-      <Footer />
-    </>
+      <Closing />
+    </Page>
   );
 }

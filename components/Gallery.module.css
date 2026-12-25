@@ -34,8 +34,8 @@
   .intro :global(.giant) { font-size: calc(var(--u) * 0.6); margin-left: -0.04em; line-height: 0.8; }
   .intro :global(.lead) { font-size: calc(var(--u) * 0.052); max-width: 26em; margin-top: 1.7em; }
   /* On the wall the label hangs above its pane and is as wide: the name on one side, what it is on the other. */
-  .label { position: absolute; left: calc(var(--x) * var(--u)); bottom: calc(var(--lift) + var(--u) * 1.075); display: grid; grid-template-columns: 1.3fr 1fr; align-items: end; column-gap: calc(var(--u) * 0.1); width: calc(var(--w) * var(--u)); margin: 0; padding: 0; }
-  .label :is(h2, h3) { grid-row: 1 / span 2; align-self: end; font-size: calc(var(--u) * 0.116); }
+  .label { position: absolute; left: calc(var(--x) * var(--u)); bottom: calc(var(--lift) + var(--u) * 1.075); display: grid; grid-template-columns: 1.08fr 1fr; align-items: end; column-gap: calc(var(--u) * 0.08); width: calc(var(--w) * var(--u)); margin: 0; padding: 0; }
+  .label :is(h2, h3) { grid-row: 1 / span 2; align-self: end; font-size: calc(var(--u) * 0.112); }
   .label p { max-width: 24em; margin-top: 0; font-size: calc(var(--u) * 0.041); line-height: 1.45; }
   .label .made { margin-top: 0.35em; font-size: calc(var(--u) * 0.0385); }
   /* Alone, it stands beside it. */

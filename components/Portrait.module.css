@@ -7,7 +7,7 @@
 .root[data-light='on'] canvas { opacity: 1; mask-image: linear-gradient(#000 78%, transparent 99%); }
 .text, .aside { position: absolute; bottom: clamp(2rem, 6vh, 4rem); }
 .text { left: var(--edge); width: min(32rem, 31.5vw); }
-.text h2 { margin-left: -0.03em; }
+.text h2 { margin-left: -0.03em; font-size: clamp(1.9rem, 3.3vw, 3.5rem); }
 .text p { margin-top: 1.1rem; color: #c3cdd2; }
 .text p + p { margin-top: 0.8rem; }
 .text a { margin-top: 1.5rem; }

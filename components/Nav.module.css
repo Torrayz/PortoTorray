@@ -83,6 +83,7 @@
   .bar[data-away]:not(:focus-within) { transform: translateY(-130%); }
 }
 @media (max-height: 32rem) { .bar { top: 0.4rem; } .glass { height: 3rem; } .bar[data-away]:not(:focus-within) { transform: translateY(-130%); } }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .glass { background: var(--sheet); } }
 @media (prefers-reduced-transparency: reduce) { .glass, .panes { background: var(--black); } .bar[data-ink] :is(.glass, .panes) { background: var(--paper); } }
 /* Without JavaScript nothing can follow what lies below, so the navigation stays at the top of the page. */
 @media (scripting: none) { .bar { position: absolute; } .peek { display: none; } }

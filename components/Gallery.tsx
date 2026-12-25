@@ -1,9 +1,12 @@
 import Link from 'next/link';
-import { WALL, hang, type Bay as Place } from '@/lib/gallery';
+import { WALL, alone, hang, type Bay as Place } from '@/lib/gallery';
 import type { Project } from '@/lib/projects';
 import { Hall } from './Hall';
 import { Pane, Spill, paneLight, paneWidth } from './Pane';
 import css from './Gallery.module.css';
+
+/** Height of a pane on the wall in screen heights: its label fits above it, and its neighbours stay in sight. */
+const TALL = 0.46;
 
 /** One project on the wall: its name and summary, its screen, and the light below it. */
 function Bay({ project, place: { x, pane, width }, at, as: Tag = 'li', intro }: { project: Project; place: Place; at: number; as?: 'li' | 'div'; intro?: string }) {
@@ -13,6 +16,7 @@ function Bay({ project, place: { x, pane, width }, at, as: Tag = 'li', intro }: 
       <div className={css.label}>
         {intro ? <h2 id="berikutnya"><span>{intro}</span> <Link href={href}>{words}</Link></h2> : <h3><Link href={href}>{words}</Link></h3>}
         <p>{project.summary}</p>
+        {!intro && <p className={css.made}>{project.stack.join(', ')}</p>}
       </div>
       <Link href={href} className={css.pane} tabIndex={-1} aria-hidden="true" data-pane {...paneLight(project)}>
         <Pane project={project} sizes="(min-width: 60rem) 54vw, 86vw" />
@@ -22,13 +26,11 @@ function Bay({ project, place: { x, pane, width }, at, as: Tag = 'li', intro }: 
   );
 }
 
-const pause = ({ x, pane, width }: Place) => ({ centre: (x + pane + width) / 2, width: pane + width - x, yaw: 0.15 });
-
 /** The same view of a single project, used as the way on to the next one. */
 export function NextProject({ project }: { project: Project }) {
-  const { bays: [place], length } = hang([paneWidth(project)], 0.6);
+  const { place, length } = alone(paneWidth(project), 0.6), { x, pane, width } = place;
   return (
-    <Hall labelledBy="berikutnya" className={`${css.root} ${css.single}`} length={length} stops={[pause(place)]} sway={0.06}>
+    <Hall labelledBy="berikutnya" className={`${css.root} ${css.single}`} length={length} stops={[{ centre: (x + pane + width) / 2, width: pane + width - x, yaw: 0.15 }]} sway={0.06}>
       <Bay project={project} place={place} at={0} as="div" intro="Proyek berikutnya" />
     </Hall>
   );
@@ -39,11 +41,11 @@ export function NextProject({ project }: { project: Project }) {
  * On wide screens with a mouse, Hall turns the same elements into a room to walk through.
  */
 export function Gallery({ projects }: { projects: Project[] }) {
-  const { bays, length } = hang(projects.map(paneWidth), WALL.intro + 0.55);
+  const { bays, length } = hang(projects.map(paneWidth), WALL.intro + 0.3);
   return (
     <Hall
-      id="karya" labelledBy="karya-judul" className={css.root} length={length} glance={0.27}
-      stops={[{ centre: WALL.before + 1.52, width: 0, yaw: 0.48 }, ...bays.map(pause)]}
+      id="karya" labelledBy="karya-judul" className={css.root} length={length} glance={0.2} horizon={0.335}
+      stops={[{ centre: WALL.before + 1.62, width: 0, tall: TALL, yaw: 0.36 }, ...bays.map(({ pane, width }) => ({ centre: pane + width / 2, width, tall: TALL, yaw: 0.1 }))]}
     >
       <div className={css.intro} data-at={0} style={{ '--x': WALL.before }}>
         <h2 id="karya-judul" className="giant"><span data-glow>Karya</span></h2>

@@ -14,7 +14,7 @@
 
   --edge: clamp(1.25rem, 3vw, 2.75rem);
   --gap: clamp(1.25rem, 2.2vw, 2rem);
-  --section: clamp(6.5rem, 15vw, 13rem);
+  --section: clamp(4.25rem, 8vw, 7.25rem);
 
   --t-giant: clamp(3rem, 9.2vw, 9.5rem);
   --t-1: clamp(2.35rem, 5.4vw, 5.25rem);
@@ -36,7 +36,7 @@
 *::before, *::after { pointer-events: none; }
 html { background: var(--black); color-scheme: dark; -webkit-text-size-adjust: 100%; scroll-padding-top: 5.5rem; }
 /* Full-screen scenes start at the very top; other targets stay clear of the navigation. */
-#keahlian, #tentang, #karya { scroll-margin-top: -5.5rem; }
+#keahlian, #keahlian > article, #tentang, #karya { scroll-margin-top: -5.5rem; }
 /* On large monitors everything grows a little, so a page never looks lost. */
 @media (min-width: 112.5rem) { html { font-size: calc(100% + (100vw - 1800px) * 0.0062); } }
 body {
@@ -97,6 +97,8 @@ h1, h2, h3 { font-weight: 300; text-wrap: balance; }
 
 /* Moving between pages: the old one goes dark, light sweeps over the new one, and a project screen travels to its new place. */
 ::view-transition { background: var(--black); pointer-events: none; }
+/* Named only while pages change: a permanent name would keep the glass of the navigation from seeing the page behind it. */
+:root:active-view-transition [data-nav] { view-transition-name: nav; }
 /* The navigation stays in front and takes its new colour while the light passes below it. */
 ::view-transition-group(nav) { z-index: 100; animation: none; }
 ::view-transition-old(nav) { animation: page-out 0.3s 0.3s linear both; }

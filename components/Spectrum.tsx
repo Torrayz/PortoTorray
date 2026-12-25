@@ -25,10 +25,10 @@ export function Spectrum({ uses }: { uses: Record<string, Use[]> }) {
   const chosen = lines.find((l) => l.name === active), shown = chosen ? uses[chosen.name] ?? [] : [];
 
   return (
-    <section className={css.root} aria-labelledby="teknologi" onPointerLeave={() => setNear(null)}>
+    <section className={css.root} id="spektrum" aria-labelledby="teknologi" onPointerLeave={() => setNear(null)}>
       <div className={css.head}>
         <h2 id="teknologi" className="t1">Spektrum kerja saya</h2>
-        <p className="lead">Setiap teknologi punya satu garis. Merah untuk yang dilihat pengunjung, ungu untuk AI, dan di antaranya semua yang menghubungkan keduanya. Makin tebal garisnya, makin banyak proyek yang memakainya.</p>
+        <p className="lead">Satu garis untuk tiap teknologi: merah untuk yang dilihat pengunjung, ungu untuk AI. Makin tebal garisnya, makin banyak proyek yang memakainya.</p>
       </div>
       <div
         className={css.band} aria-hidden="true" onPointerLeave={release} onClick={(e) => keep(lineAt(e))} onPointerDown={(e) => { start.current = e.clientX; }}

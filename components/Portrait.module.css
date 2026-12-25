@@ -1,27 +1,48 @@
-.root { position: relative; height: 235svh; }
+.root { position: relative; height: 165svh; }
 .hold { position: sticky; top: 0; height: 100svh; overflow: hidden; }
 .hold canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
-.hold img { position: absolute; right: 5vw; bottom: 0; height: min(94svh, 68vw); width: auto; mask-image: linear-gradient(#000 78%, transparent 99%); }
+/* The picture stands between who this is and what they do. */
+.hold img { position: absolute; left: 54.5%; bottom: 0; height: min(90svh, 60vw); width: auto; transform: translateX(-50%); mask-image: linear-gradient(#000 78%, transparent 99%); }
 .root[data-light='wait'] img, .root[data-light='on'] img { opacity: 0; }
 .root[data-light='on'] canvas { opacity: 1; mask-image: linear-gradient(#000 78%, transparent 99%); }
-.text { position: absolute; left: var(--edge); bottom: clamp(2.5rem, 9vh, 6rem); width: min(36rem, 42vw); }
+.text, .aside { position: absolute; bottom: clamp(2rem, 6vh, 4rem); }
+.text { left: var(--edge); width: min(32rem, 31.5vw); }
 .text h2 { margin-left: -0.03em; }
-.text p { margin-top: 1.4rem; color: var(--soft); max-width: 34rem; }
-.text p + p { margin-top: 1rem; }
-.text a { margin-top: 1.75rem; }
+.text p { margin-top: 1.1rem; color: #c3cdd2; }
+.text p + p { margin-top: 0.8rem; }
+.text a { margin-top: 1.5rem; }
+.aside { right: var(--edge); width: min(25rem, 25vw); }
+.aside h3 { font-size: var(--t-3); font-weight: 400; font-stretch: 116%; letter-spacing: -0.018em; line-height: 1.24; }
+.aside li { margin-top: 1.35rem; }
+.aside li h4 { font-size: 1.125rem; font-weight: 500; line-height: 1.35; }
+.aside li p { font-size: 1rem; line-height: 1.45; }
+.aside li p + p { margin-top: 0.3rem; color: #b9c4ca; }
 
-@media (max-width: 54rem) and (max-aspect-ratio: 5/4), (max-aspect-ratio: 86/100) {
-  .root { height: 215svh; }
-  .hold img { right: 50%; bottom: auto; top: 3.5rem; height: min(74svh, 148vw); transform: translateX(50%); mask-image: linear-gradient(#000 52%, transparent 88%); }
-  .root[data-light='on'] canvas { mask-image: linear-gradient(#000 48%, transparent 76%); }
-  .text { width: auto; right: var(--edge); bottom: 2.25rem; }
-  .text p { margin-top: 0.9rem; font-size: 1rem; }
-  .text p:nth-of-type(2) { display: none; }
-  .text a { margin-top: 1.25rem; }
+@media (max-width: 75rem) {
+  .hold img { left: 52.5%; height: min(90svh, 56vw); }
+  .text { width: 31vw; }
+  .aside { width: 26vw; }
+  .aside li p + p { display: none; }
 }
+@media (max-width: 54rem) and (max-aspect-ratio: 5/4), (max-aspect-ratio: 86/100) {
+  /* The page simply scrolls: the picture first, then everything there is to say about it. */
+  .root { height: auto; }
+  .hold { position: relative; height: auto; padding: min(68svh, 118vw) var(--edge) var(--section); }
+  .hold canvas { height: 100svh; }
+  .hold img { left: 50%; bottom: auto; top: 3.5rem; height: min(74svh, 148vw); mask-image: linear-gradient(#000 52%, transparent 88%); }
+  .root[data-light='on'] canvas { mask-image: linear-gradient(#000 48%, transparent 76%); }
+  .text, .aside { position: relative; inset: auto; width: auto; max-width: 38rem; }
+  .text p { margin-top: 0.9rem; }
+  .text a { margin-top: 1.25rem; }
+  .aside { margin-top: 2.75rem; }
+  .aside li p + p { display: block; }
+}
+/* Phones on their side: two columns below the navigation, the picture behind them. */
 @media (max-height: 32rem) and (min-aspect-ratio: 5/4) {
-  .text { bottom: 1.25rem; width: 50vw; }
-  .text p { margin-top: 0.7rem; font-size: 1rem; line-height: 1.5; }
-  .text p:nth-of-type(2) { display: none; }
-  .text a { margin-top: 1rem; }
+  .root { height: auto; }
+  .hold { position: relative; height: auto; min-height: 100svh; display: grid; grid-template-columns: 1.1fr 1fr; gap: 2rem; padding: 4.5rem var(--edge) 2rem; }
+  .hold img { left: auto; right: var(--edge); bottom: auto; top: 0; height: 130svh; transform: none; opacity: 0.35; }
+  .hold canvas { display: none; }
+  .root[data-light] img { opacity: 0.35; }
+  .text, .aside { position: relative; inset: auto; width: auto; }
 }

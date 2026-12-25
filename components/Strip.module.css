@@ -1,6 +1,6 @@
 .root { padding: 0 0 var(--section); }
 .root h2 { padding-inline: var(--edge); }
-.band { position: relative; height: clamp(7rem, 13vw, 12rem); margin-top: 1.75rem; container-type: inline-size; overflow: hidden; }
+.band { position: relative; height: clamp(5.5rem, 9vw, 9rem); margin-top: 1.25rem; container-type: inline-size; overflow: hidden; }
 .band i { position: absolute; inset-block: 0; left: calc(var(--at) * 100%); width: max(3px, 0.22cqw); background: var(--c); }
 .band i::after { content: ''; position: absolute; inset: 0 -7cqw; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--c) 7%, transparent) 14%, color-mix(in srgb, var(--c) 28%, transparent) 30%, var(--c) 50%, color-mix(in srgb, var(--c) 28%, transparent) 70%, color-mix(in srgb, var(--c) 7%, transparent) 86%, transparent); opacity: 0.4; }
 /* The regions of the spectrum: also shows which ones this project leaves dark. */

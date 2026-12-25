@@ -9,8 +9,8 @@ import css from './Portrait.module.css';
  * Scattered light gathers into the portrait while the reader scrolls. The photograph itself is an ordinary image:
  * it is what search engines, screen readers and visitors without WebGL get, and what stays on screen at the end.
  */
-export function Portrait({ children, alt }: { children: ReactNode; alt: string }) {
-  const root = useRef<HTMLElement>(null), canvas = useRef<HTMLCanvasElement>(null), photo = useRef<HTMLImageElement>(null);
+export function Portrait({ children, aside, alt }: { children: ReactNode; aside: ReactNode; alt: string }) {
+  const root = useRef<HTMLElement>(null), canvas = useRef<HTMLCanvasElement>(null), photo = useRef<HTMLImageElement>(null), hold = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const host = root.current!, view = canvas.current!, image = photo.current!;
@@ -20,8 +20,9 @@ export function Portrait({ children, alt }: { children: ReactNode; alt: string }
     let drops: { x: number; y: number; age: number; force: number }[] = [], trail = { x: 0, y: 0 };
 
     const goal = () => {
-      const box = host.getBoundingClientRect(), vh = innerHeight, travel = Math.max(box.height - vh, 1);
-      return clamp((-box.top + vh * 0.3) / (vh * 0.3 + travel * 0.8));
+      // The picture is complete a little after it stands still. Where it scrolls with the page, just before it reaches the top.
+      const { top, height } = host.getBoundingClientRect(), vh = innerHeight, held = Math.max(height - hold.current!.offsetHeight, 0);
+      return clamp((vh * 0.55 - top) / (vh * 0.5 + held * 0.6));
     };
     const place = () => {
       const a = view.getBoundingClientRect(), b = image.getBoundingClientRect();
@@ -75,14 +76,15 @@ export function Portrait({ children, alt }: { children: ReactNode; alt: string }
     return () => { end(); sight.disconnect(); observer.disconnect(); removeEventListener('scroll', wake); host.removeEventListener('pointermove', onMove); host.removeEventListener('pointerdown', onMove); };
   }, []);
 
-  const { props: picture } = getImageProps({ src: '/portrait.webp', width: 1200, height: 1800, alt, quality: 82, sizes: '(max-width: 54rem) 100vw, 46vw' });
+  const { props: picture } = getImageProps({ src: '/portrait.webp', width: 1200, height: 1800, alt, quality: 82, sizes: '(max-width: 54rem) 100vw, 40vw' });
   return (
     <section ref={root} className={css.root} id="tentang" aria-labelledby="tentang-judul">
-      <div className={css.hold}>
+      <div ref={hold} className={css.hold}>
         <canvas ref={canvas} aria-hidden="true" />
         {/* eslint-disable-next-line @next/next/no-img-element -- the same pixels are uploaded to the light renderer */}
         <img ref={photo} {...picture} alt={alt} />
         <div className={css.text}>{children}</div>
+        <div className={css.aside}>{aside}</div>
       </div>
     </section>
   );

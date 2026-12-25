@@ -8,9 +8,6 @@
 .stage picture[data-shown] { opacity: 1; }
 .film[data-mode='live'] canvas { opacity: 1; transition: opacity 0.25s; }
 .film[data-mode='still'] canvas { display: none; }
-/* The stills are cropped to the screen, so the shade under the navigation has to be added here. */
-.film[data-mode='still'] .stage::after { content: ''; position: absolute; inset: 0 0 auto; height: 8rem; background: linear-gradient(rgb(4 6 7 / 0.82) 45%, transparent); }
-
 .text { position: relative; margin-top: -100svh; overflow-x: clip; }
 
 /* The lamp: a line along the top edge of the picture. Its bright part sits where the light comes from. */

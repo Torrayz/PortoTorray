@@ -20,6 +20,11 @@ export function Pane({ project: { slug, image, stack }, sizes, alt = '', priorit
   );
 }
 
+/** A small copy of that screen, for lists and menus. */
+export function Thumb({ project: { image, stack }, sizes }: { project: Project; sizes: string }) {
+  return image ? <Image className={css.thumb} src={image.src} alt="" width={image.width} height={image.height} sizes={sizes} quality={82} /> : <Lines stack={stack} />;
+}
+
 /** What the light of that screen looks like once it has reached the floor; drawn by CSS where the hall is not rendered. */
 export function Spill({ project: { image, stack } }: { project: Project }) {
   return (

@@ -1,60 +1,88 @@
-/* Light letters over the dark, dark letters over the paper that ends every page. */
+/* Two sheets of glass. The first is always there, the second unfolds below it. */
 .bar {
-  position: fixed; z-index: 40; inset: 0 0 auto; display: flex; align-items: center; justify-content: space-between;
-  padding: 1.6rem var(--edge); color: var(--text); --ground: var(--black); pointer-events: none;
-  transition: transform 0.6s var(--out), color 0.35s;
+  --glass: linear-gradient(rgb(255 255 255 / 0.13), rgb(255 255 255 / 0.045) 48%, rgb(255 255 255 / 0.1)), rgb(12 17 20 / 0.42); --sheet: linear-gradient(rgb(255 255 255 / 0.07), rgb(255 255 255 / 0.025) 40%), rgb(8 12 14 / 0.86); --letters: var(--text); --quiet: #ccd5d9; --rim: 255 255 255; --face: var(--text); --face-letters: var(--black); --dim: brightness(0.5) saturate(1.5);
+  position: fixed; z-index: 40; inset: 0.85rem var(--edge) auto; color: var(--letters); pointer-events: none; transition: transform 0.6s var(--out), color 0.35s;
 }
-.bar[data-ink] { color: var(--ink); --ground: var(--paper); }
-/* Away from the top of the page, whatever passes underneath fades out behind the letters. */
-.bar::before { content: ''; position: absolute; inset: 0 0 -2.25rem; z-index: -1; background: var(--ground); mask-image: linear-gradient(rgb(0 0 0 / 0.95) 42%, rgb(0 0 0 / 0.72) 62%, transparent); opacity: 0; transition: opacity 0.4s; }
-.bar[data-over]::before { opacity: 1; }
-.bar[data-away]:not(:focus-within) { transform: translateY(-110%); }
-.bar[data-away]:not(:focus-within)::before { opacity: 0; }
-.bar a, .bar > button { pointer-events: auto; }
-.brand { display: block; padding: 0.6rem 0; }
-.brand svg { width: 7.4rem; height: auto; }
-.links { display: flex; gap: clamp(1.4rem, 2.6vw, 2.4rem); font-size: 1rem; }
-.links a { position: relative; padding: 0.55rem 0; }
-.links a::after { content: ''; position: absolute; inset: auto 0 0.35rem; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: right; transition: transform 0.5s var(--out); }
-.links a:hover::after, .links a[aria-current]::after { transform: scaleX(1); transform-origin: left; }
-.toggle { display: none; min-height: 2.75rem; padding-inline: 0.25rem; font-size: 1rem; }
+.bar[data-ink] { --glass: linear-gradient(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.55) 50%, rgb(255 255 255 / 0.8)), rgb(241 245 247 / 0.45); --sheet: rgb(241 245 247 / 0.94); --letters: var(--ink); --quiet: var(--ink-soft); --rim: 10 14 16; --face: var(--ink); --face-letters: var(--paper); --dim: brightness(1.08) saturate(1.2); }
+.filter { position: absolute; width: 0; height: 0; }
+
+.glass {
+  position: relative; display: flex; align-items: stretch; height: 3.75rem; background: var(--glass); pointer-events: auto;
+  -webkit-backdrop-filter: blur(16px) var(--dim); backdrop-filter: blur(16px) var(--dim); box-shadow: 0 1.1rem 2.6rem -0.6rem rgb(0 0 0 / 0.5);
+}
+.bar[data-ink] .glass { box-shadow: 0 1.1rem 2.6rem -1.2rem rgb(10 14 16 / 0.35); }
+.bar[data-lens] > .glass { backdrop-filter: blur(4px) url(#kaca) var(--dim); }
+/* The rim: faint all around, bright where the lamp is. */
+.glass::before, .panes::before {
+  content: ''; position: absolute; inset: 0; z-index: 1; padding: 1px;
+  background: radial-gradient(26rem 9rem at var(--lamp, 70%) 0, rgb(var(--rim) / 0.95), rgb(var(--rim) / 0.26) 60%, rgb(var(--rim) / 0.16));
+  mask-image: linear-gradient(#000 0 0), linear-gradient(#000 0 0); mask-clip: content-box, border-box; mask-origin: content-box, border-box; mask-composite: exclude;
+}
+/* Light collected by the glass leaves it at the lower edge, below the link it belongs to. */
+.glass::after {
+  content: ''; position: absolute; z-index: 2; bottom: -2px; left: 0; width: var(--wide, 4rem); height: 3px; transform: translateX(var(--at, 0)) scaleX(0.2); opacity: 0;
+  background: linear-gradient(90deg, #ff4b33, #ffb13d, #e9f26a, #4fe39a, #46c8f5, #5a6bff, #a05cff); box-shadow: 0 0.35rem 1.1rem 0 rgb(180 220 255 / 0.4);
+  transition: transform 0.5s var(--out), width 0.5s var(--out), opacity 0.3s;
+}
+.bar[data-lit] .glass::after { opacity: 1; transform: translateX(var(--at, 0)); }
+
+.brand { display: grid; align-items: center; padding-inline: 1.35rem 1.1rem; }
+.brand svg { width: 7.6rem; height: auto; }
+/* Where they are at the top of the page; who they are once the name in the opening has scrolled away. */
+.who { position: relative; align-self: center; height: 1.5rem; margin-left: 0.35rem; overflow: clip; font-size: var(--t-small); line-height: 1.5rem; color: var(--quiet); white-space: nowrap; }
+.who span { display: block; transition: transform 0.7s var(--out), opacity 0.4s; }
+.who span + span { opacity: 0; }
+.bar[data-over] .who span { transform: translateY(-1.5rem); opacity: 0; }
+.bar[data-over] .who span + span { opacity: 1; }
+.links { margin-left: auto; }
+.links ul { display: flex; height: 100%; }
+.links li { position: relative; display: flex; }
+.links a { display: grid; align-items: center; padding-inline: clamp(1rem, 1.7vw, 1.6rem); font-size: 1.0625rem; font-weight: 450; color: var(--quiet); transition: color 0.25s; }
+.links a:is(:hover, [aria-current]), .links li:has([aria-expanded='true']) a { color: var(--letters); }
+.links a:focus-visible, .call:focus-visible { outline-offset: -4px; }
+/* For the keyboard: opens the sheet of the link before it and goes there. Escape comes back. */
+.peek { position: absolute; top: calc(100% + 0.6rem); left: 50%; z-index: 3; padding: 0.55rem 0.9rem; white-space: nowrap; font-size: var(--t-small); background: var(--face); color: var(--face-letters); transform: translateX(-50%); opacity: 0; pointer-events: none; }
+.peek:focus-visible { opacity: 1; pointer-events: auto; }
+.call { display: grid; align-items: center; margin-left: clamp(0.5rem, 1vw, 1rem); padding-inline: clamp(1.4rem, 2.2vw, 2.1rem); font-weight: 500; background: var(--face); color: var(--face-letters); transition: background-color 0.3s, color 0.3s; }
+.call:hover { background: color-mix(in srgb, var(--face) 86%, #7fb9d6); }
+.toggle { display: none; min-width: 5.5rem; padding-inline: 1.35rem; font-weight: 500; background: var(--face); color: var(--face-letters); }
+
+/* The second sheet slides out from under the first and is as tall as its content. */
+.panes {
+  position: absolute; inset: calc(100% + 4px) 0 auto; height: var(--tall, 0); overflow: clip; background: var(--sheet); pointer-events: auto; visibility: hidden;
+  -webkit-backdrop-filter: blur(30px) var(--dim); backdrop-filter: blur(30px) var(--dim);
+  transition: height 0.5s var(--out), visibility 0s 0.5s;
+}
+.bar[data-open] .panes { visibility: visible; transition: height 0.5s var(--out), visibility 0s; }
+/* Both sheets are equally dark then, also over white paper. */
+.bar[data-open] .glass { background: var(--sheet); }
+.panes section { display: none; position: absolute; inset: 0 0 auto; max-height: calc(100svh - 6rem); overflow: auto; }
+.panes section[data-shown] { display: block; animation: unfold 0.5s var(--out); }
+@keyframes unfold { from { opacity: 0; transform: translateY(-1.25rem); } }
 
 .menu {
-  width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 1rem var(--edge) 2.4rem; border: 0;
-  background: var(--black); color: var(--text); overflow: auto;
-  /* The bar lets clicks through between its links, and the menu would inherit that. */
+  width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: var(--black); color: var(--text); overflow: auto;
+  /* The bar lets clicks through beside the glass, and the menu would inherit that. */
   pointer-events: auto;
+  --glass: linear-gradient(rgb(255 255 255 / 0.13), rgb(255 255 255 / 0.06)); --rim: 255 255 255; --face: var(--text); --face-letters: var(--black); --dim: brightness(1);
 }
-.menu[open] { display: flex; flex-direction: column; }
 .menu::backdrop { background: var(--black); }
-/* The wordmark and the button stay exactly where they were on the page. */
-.menuTop { display: flex; justify-content: space-between; align-items: center; }
-.menuTop button { min-height: 2.75rem; padding-inline: 0.25rem; font-size: 1rem; }
-.menuMark { width: 7.4rem; height: auto; }
-/* The same spectrum as on the home page, lit when the menu opens. */
-.light { position: relative; flex: 1; min-height: 5rem; margin: 2.5rem calc(var(--edge) * -1) 2.25rem; mask-image: linear-gradient(transparent, #000 35%, #000 65%, transparent); }
-.light i { position: absolute; inset-block: 0; left: calc(var(--at) * 100%); width: 2px; background: var(--c); }
-.light i::after { content: ''; position: absolute; inset: 0 -0.7rem; background: linear-gradient(90deg, transparent, var(--c), transparent); opacity: 0.17; }
-.menu nav { display: grid; margin-top: auto; }
-.menuEnd { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-top: 1.5rem; font-size: 1rem; color: var(--soft); }
-.menuEnd a { color: var(--text); }
-.menu nav a { padding: 0.32em 0; font-size: clamp(2.6rem, 13vw, 4.4rem); font-weight: 300; font-stretch: 135%; letter-spacing: -0.045em; line-height: 1.05; }
+/* The sheet with the wordmark and the button stays exactly where it was on the page. */
+.menu .glass { position: sticky; z-index: 5; top: 0.6rem; margin: 0.6rem var(--edge) 0; }
+.menu .brand { color: var(--text); }
+.menu .toggle { display: block; margin-left: auto; }
 
-@media (max-height: 32rem) { .light { display: none; } .menu nav a { font-size: 2rem; } }
-@media (prefers-reduced-motion: no-preference) {
-  .menu[open] .light i { animation: ignite 0.9s calc(var(--at) * 0.4s) var(--out) backwards; }
-  .menu[open] nav a { animation: arrive 0.9s var(--out) backwards; }
-  .menu[open] nav a:nth-child(2) { animation-delay: 0.05s; }
-  .menu[open] nav a:nth-child(3) { animation-delay: 0.1s; }
-  .menu[open] nav a:nth-child(4) { animation-delay: 0.15s; }
-}
-@keyframes ignite { from { opacity: 0; transform: scaleY(0); } }
-@keyframes arrive { from { opacity: 0; filter: blur(14px); transform: translateX(6vw); } }
-
-/* Without JavaScript nothing can follow what lies below, so the navigation stays at the top of the page. */
-@media (scripting: none) { .bar { position: absolute; } }
+@media (max-width: 68rem) { .who { display: none; } }
 @media (max-width: 46rem) {
-  .bar { padding-block: 1rem; }
-  .links { display: none; }
-  .toggle { display: block; }
+  .bar { top: 0.6rem; }
+  .glass { height: 3.25rem; }
+  .brand { padding-inline: 1rem; }
+  .brand svg { width: 6.8rem; }
+  .links, .call, .panes { display: none; }
+  .toggle { display: block; margin-left: auto; }
+  .bar[data-away]:not(:focus-within) { transform: translateY(-130%); }
 }
+@media (max-height: 32rem) { .bar { top: 0.4rem; } .glass { height: 3rem; } .bar[data-away]:not(:focus-within) { transform: translateY(-130%); } }
+@media (prefers-reduced-transparency: reduce) { .glass, .panes { background: var(--black); } .bar[data-ink] :is(.glass, .panes) { background: var(--paper); } }
+/* Without JavaScript nothing can follow what lies below, so the navigation stays at the top of the page. */
+@media (scripting: none) { .bar { position: absolute; } .peek { display: none; } }

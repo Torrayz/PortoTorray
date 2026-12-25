@@ -43,10 +43,18 @@ export default function Home() {
           <Skills />
         </Film>
         <Spectrum uses={uses} />
-        <Portrait alt={`Potret hitam putih ${profile.name} mengenakan jaket kulit`}>
+        <Portrait
+          alt={`Potret hitam putih ${profile.name} mengenakan jaket kulit`}
+          aside={
+            <>
+              <h3>Pengalaman dan pendidikan</h3>
+              <ul>{profile.experience.map(({ role, place, detail }) => <li key={role}><h4>{role}</h4><p>{place}</p><p>{detail}</p></li>)}</ul>
+            </>
+          }
+        >
           <h2 id="tentang-judul" className="t2">Saya {profile.name}, biasa dipanggil {profile.nickname}</h2>
           <p>Saya menggabungkan rekayasa perangkat lunak dengan AI yang bisa dipakai sehari-hari. Sekarang saya mengerjakan alur kerja model bahasa dan platform web untuk {profile.company}.</p>
-          <p>Perusahaan itu saya bangun bersama saudara saya, {profile.partner}. Ia menjabat Direktur, saya {profile.companyRole}. Saya juga sedang menempuh S1 Teknik Informatika di Universitas Pamulang dan meneliti machine learning untuk skripsi.</p>
+          <p>Saya berbasis di {city}, {region}. Kode semua proyek di halaman ini terbuka di GitHub.</p>
           <Link className="btn btn-line" href="/about">Selengkapnya tentang saya</Link>
         </Portrait>
         <Gallery projects={projects} />

@@ -1,11 +1,11 @@
 /* Base: a row to swipe. The light of each screen falls on the ground below it. */
-.root { padding-block: var(--section) clamp(4rem, 8vw, 7rem); }
+.root { padding-block: var(--section) clamp(1.5rem, 4vw, 3rem); }
 .intro { padding-inline: var(--edge); }
 .intro :global(.lead) { margin-top: 1.5rem; }
 .intro :global(.link) { display: inline-block; margin-top: 1.4rem; }
 .root [data-glow] { display: inline-block; }
 .bays {
-  display: flex; gap: clamp(1rem, 3vw, 2.5rem); margin-top: 3.25rem; padding-inline: var(--edge);
+  display: flex; gap: clamp(1rem, 3vw, 2.5rem); margin-top: 2rem; padding-inline: var(--edge);
   overflow: auto hidden; scroll-snap-type: x mandatory; scroll-padding-inline: var(--edge); scrollbar-width: none; overscroll-behavior-x: contain;
 }
 .bays::-webkit-scrollbar { display: none; }
@@ -14,27 +14,34 @@
 .pane > * { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: 0 0; }
 .spill { position: absolute; inset: auto 0; top: calc(var(--wide) * 0.625); height: min(var(--wide) * 0.72, 10rem + var(--wide) * 0.2); transform: perspective(max(46rem, var(--wide) * 1.05)) rotateX(48deg); transform-origin: top; }
 .spill > * { height: 100%; }
-.label { position: relative; z-index: 1; margin-top: clamp(7.5rem, 38vw, 17rem); padding-right: 1.5rem; }
+.label { position: relative; z-index: 1; margin-top: clamp(4.25rem, 19vw, 9rem); padding-right: 1.5rem; }
 .label :is(h2, h3) { font-size: clamp(1.9rem, 8vw, 3.2rem); font-weight: 300; font-stretch: 135%; letter-spacing: -0.04em; line-height: 1.04; }
 .label h2 > span { display: block; margin-bottom: 1em; font-size: max(1.0625rem, 0.27em); font-weight: 400; font-stretch: 100%; letter-spacing: 0; line-height: 1.4; color: var(--soft); }
-.label p { margin-top: 0.7rem; max-width: 26rem; color: var(--soft); }
+.label p { margin-top: 0.7rem; max-width: 26rem; color: #c3cdd2; }
+.label .made { margin-top: 0.4rem; font-size: 1rem; color: var(--soft); }
 
 /* A single project has nothing to swipe to and takes the full width. */
-.single { overflow: clip; padding: 0 var(--edge) clamp(3rem, 8vw, 6rem); }
+.single { overflow: clip; padding: 0 var(--edge) clamp(1rem, 4vw, 3rem); }
 .single .bay { --wide: calc(100vw - 2 * var(--edge)); }
 
 /* With a mouse and room to walk: the same elements stand in a dark hall. Must match WALK in Hall.tsx. */
 @media (min-width: 60rem) and (min-aspect-ratio: 11/10) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
-  .root { --lift: calc(var(--u) * 0.13); height: calc(var(--stops) * 72svh + 28svh); padding: 0; overflow: visible; }
+  .root { --lift: calc(var(--u) * 0.13); height: calc(var(--stops) * 36svh + 64svh); padding: 0; overflow: visible; }
   .bays { display: contents; }
   .bay { position: absolute; left: 0; top: 0; display: block; width: 0; transform-style: preserve-3d; }
 
   .intro { position: absolute; left: calc(var(--x) * var(--u)); bottom: var(--lift); width: calc(var(--u) * 1.9); padding: 0; }
   .intro :global(.giant) { font-size: calc(var(--u) * 0.6); margin-left: -0.04em; line-height: 0.8; }
   .intro :global(.lead) { font-size: calc(var(--u) * 0.052); max-width: 26em; margin-top: 1.7em; }
-  .label { position: absolute; left: calc(var(--x) * var(--u)); bottom: var(--lift); width: calc(var(--u) * 1.08); margin: 0; padding: 0; }
-  .label :is(h2, h3) { font-size: calc(var(--u) * 0.158); }
-  .label p { max-width: 20em; margin-top: 0.8em; font-size: calc(var(--u) * 0.043); }
+  /* On the wall the label hangs above its pane and is as wide: the name on one side, what it is on the other. */
+  .label { position: absolute; left: calc(var(--x) * var(--u)); bottom: calc(var(--lift) + var(--u) * 1.075); display: grid; grid-template-columns: 1.3fr 1fr; align-items: end; column-gap: calc(var(--u) * 0.1); width: calc(var(--w) * var(--u)); margin: 0; padding: 0; }
+  .label :is(h2, h3) { grid-row: 1 / span 2; align-self: end; font-size: calc(var(--u) * 0.116); }
+  .label p { max-width: 24em; margin-top: 0; font-size: calc(var(--u) * 0.041); line-height: 1.45; }
+  .label .made { margin-top: 0.35em; font-size: calc(var(--u) * 0.0385); }
+  /* Alone, it stands beside it. */
+  .single .label { bottom: var(--lift); display: block; width: calc(var(--u) * 1.08); }
+  .single .label h2 { font-size: calc(var(--u) * 0.158); }
+  .single .label p { max-width: 20em; margin-top: 0.8em; font-size: calc(var(--u) * 0.043); line-height: 1.6; }
   .pane { position: absolute; left: calc(var(--pane) * var(--u)); bottom: var(--lift); width: calc(var(--w) * var(--u)); height: var(--u); transform-style: preserve-3d; }
   .pane > * { height: 100%; aspect-ratio: auto; object-fit: fill; transition: filter 0.5s; }
   .root:has(.pane:hover) .pane:not(:hover) > * { filter: brightness(0.5); }

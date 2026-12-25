@@ -1,4 +1,5 @@
 .screen { width: 100%; height: auto; }
+.thumb { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: 0 0; }
 
 /* The emission lines of the technologies in use. */
 .lines { position: relative; display: block; width: 100%; aspect-ratio: 16 / 10; overflow: hidden; background: #06090a; container-type: inline-size; }

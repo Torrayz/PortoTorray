@@ -23,7 +23,7 @@ const O = 1, A = 4, Y = 5, Z = 6;
 const SINGLE: Stop['lines'] = [4, 0.18, 0];
 
 const wide: Stop[] = [
-  { letter: null, gap: 0.11, stack: 0, target: [0, -1.02], distance: 9.4, pitch: 0.88, fov: 0.58, shift: [0, 0], aim: [0, 0], angle: -1.72, half: 3.64, lines: [1.04, 0.2, 0.012], power: 1.6, reach: 0.62, exposure: 1.5, lens: [0.22, 1.5, 0.22], shade: [0, 1, -1, 0.95, 0.05] },
+  { letter: null, gap: 0.11, stack: 0, target: [0, -1.12], distance: 9.4, pitch: 0.88, fov: 0.58, shift: [0, 0], aim: [0, 0], angle: -1.72, half: 3.64, lines: [1.04, 0.2, 0.012], power: 1.6, reach: 0.62, exposure: 1.5, lens: [0.22, 1.5, 0.22], shade: [0, 1, -0.7, 0.88, 0.05] },
   { letter: O, gap: 3.6, stack: 0, target: [0, -0.75], distance: 6.2, pitch: 0.72, fov: 0.5, shift: [-0.52, 0], aim: [0, 0], angle: -1.6, half: 0.52, lines: [0.16, 0.06, 0], power: 2.2, reach: 0.36, exposure: 1.5, lens: [0.22, 1.5, 0.22], shade: [0.88, 0.47, -1.06, 0.95, 0.06] },
   { letter: A, gap: 3.6, stack: 0, target: [0, -0.55], distance: 6.4, pitch: 0.72, fov: 0.5, shift: [-0.3, 0], aim: [-0.16, 0], angle: -1.25, half: 0.09, lines: SINGLE, power: 4, reach: 0.3, exposure: 1.5, lens: [0.22, 1.5, 0.22], shade: [0.88, 0.47, -1.15, 0.7, 0.1] },
   { letter: Y, gap: 3.6, stack: 0, target: [0, -0.62], distance: 6.2, pitch: 0.72, fov: 0.5, shift: [-0.46, 0], aim: [0, 0], angle: -1.5708, half: 0.42, lines: [0.28, 0.09, 0], power: 2.4, reach: 0.3, exposure: 1.5, lens: [0.22, 1.5, 0.22], shade: [0.6, 0.8, -0.98, 0.7, 0.05], over: true },

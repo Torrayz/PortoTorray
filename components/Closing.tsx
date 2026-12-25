@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { profile } from '@/content/profile';
+import { facts, profile } from '@/content/profile';
 import { ContactForm } from './ContactForm';
 import { Sheets } from './Sheets';
 import { Wordmark } from './Wordmark';
@@ -20,10 +20,11 @@ export function Closing({ form = false, page = false }: { form?: boolean; page?:
           <Title className="t1">Ceritakan yang ingin kamu bangun</Title>
           <p className="lead">Tulis kebutuhan atau pertanyaanmu. Saya baca sendiri setiap pesan yang masuk.</p>
           {!form && <Link className={css.write} href="/contact">Tulis pesan</Link>}
+          <dl className={css.facts}>{facts.map(({ name, value }) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl>
         </div>
         {form && <ContactForm />}
         <div className={css.foot}>
-          <p>{profile.name}<br />{profile.location}</p>
+          <p>{profile.name}</p>
           <nav aria-label="Navigasi bawah">
             <Link className="link" href="/projects">Karya</Link>
             <Link className="link" href="/about">Tentang</Link>

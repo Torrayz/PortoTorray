@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { TikTok_Sans } from 'next/font/google';
 import { Nav } from '@/components/Nav';
+import { AboutPanel, MenuSheet, SkillsPanel, WorkPanel } from '@/components/NavSheets';
 import { SmoothScroll } from '@/components/SmoothScroll';
 import { profile } from '@/content/profile';
 import { share, site } from '@/content/site';
@@ -28,7 +29,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <a className="skip" href="#isi">Langsung ke isi</a>
         <SmoothScroll />
-        <Nav />
+        <Nav panels={{ keahlian: <SkillsPanel />, tentang: <AboutPanel />, karya: <WorkPanel /> }} sheet={<MenuSheet />} />
         {children}
       </body>
     </html>

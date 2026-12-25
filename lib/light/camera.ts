@@ -115,7 +115,7 @@ void main() {
   vec2 s = uv * 2.0 - 1.0; vec3 c = textureLod(uFrame, uv, 0.0).rgb * uExposure;
   c *= mix(0.4, 1.0, smoothstep(1.6, 0.35, length(s * vec2(0.92, 0.86))));
   c *= mix(uKeep, 1.0, smoothstep(0.0, uShade.w, dot(s, uShade.xy) - uShade.z));
-  c *= mix(1.0, 0.16, smoothstep(0.62, 0.93, s.y)); // the navigation sits up here
+  c *= mix(1.0, 0.7, smoothstep(0.72, 0.98, s.y)); // the glass of the navigation sits up here
   c = c * (2.51 * c + 0.03) / (c * (2.43 * c + 0.59) + 0.14);
   c = uBase + (1.0 - uBase) * pow(clamp(c, 0.0, 1.0), vec3(1.0 / 2.2));
   float g = fract(sin(dot(gl_FragCoord.xy + uSeed * 17.0, vec2(41.31, 289.17))) * 24634.6345) - 0.5;

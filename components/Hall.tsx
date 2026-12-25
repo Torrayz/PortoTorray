@@ -26,19 +26,21 @@ type Props = {
   glance?: number;
   /** How much the view shifts with the pointer. */
   sway?: number;
+  /** Where the horizon sits on the screen, from the top. The floor begins one pane height below it. */
+  horizon?: number;
 };
 
 /** Must match the media query in Hall.module.css, Gallery.module.css and Opening.module.css. */
 const WALK = '(min-width: 60rem) and (min-aspect-ratio: 11/10) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (scripting: enabled)';
-/** Height of the eye in pane heights, focal length in screen heights, and where the horizon sits on the screen. */
-const EYE = 1.02, FOCAL = 1.56, HORIZON = 0.2, TALL = 0.473, FILL = 0.875, HEIGHT = 1.3, REST_FRAMES = 40;
+/** Height of the eye and of the lit wall in pane heights, focal length in screen heights. */
+const EYE = 1.02, HEIGHT = 1.5, FOCAL = 1.56, TALL = 0.473, FILL = 0.875, REST_FRAMES = 40;
 
 /**
  * A dark hall with a wall of light. Children stand on that wall as ordinary HTML in a 3D scene, placed in units of `--u`;
  * WebGL adds the light they throw through hazy air onto the floor. Both use the same camera, which walks as the page scrolls.
  * On small screens, touch devices and with reduced motion the children simply follow the normal page.
  */
-export function Hall({ children, front, className, id, labelledBy, length, stops, glance = 0, sway = 0 }: Props) {
+export function Hall({ children, front, className, id, labelledBy, length, stops, glance = 0, sway = 0, horizon = 0.2 }: Props) {
   const root = useRef<HTMLElement>(null), world = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null), plan = JSON.stringify(stops);
 
   useLayoutEffect(() => {
@@ -61,7 +63,7 @@ export function Hall({ children, front, className, id, labelledBy, length, stops
       const t = mix(part, part * part * (3 - 2 * part), 0.82), between = Math.sin(Math.PI * t), reachA = reach(a), reachB = reach(b);
       const lean = sway * (lampX.now - 0.3) * (1 - t), yaw = mix(a.yaw ?? 0, b.yaw ?? 0, t) + between * glance - lean, far = mix(reachA, reachB, t) * (1 - between * glance * 0.28);
       return {
-        eye: [mix(middle(a, reachA), middle(b, reachB), t) - Math.tan(yaw) * far, EYE, far], yaw, pitch: 0, focal: FOCAL, centre: [0.5, 1 - HORIZON],
+        eye: [mix(middle(a, reachA), middle(b, reachB), t) - Math.tan(yaw) * far, EYE, far], yaw, pitch: 0, focal: FOCAL, centre: [0.5, 1 - horizon],
         light: [lampX.now, lampY.now], focus: [focus[0], focus[1], dim.now],
       };
     };
@@ -128,9 +130,9 @@ export function Hall({ children, front, className, id, labelledBy, length, stops
       removeEventListener('scroll', wake); query.removeEventListener('change', size);
       host.removeEventListener('pointermove', onPointer); host.removeEventListener('pointerover', onOver); host.removeEventListener('focusin', onFocus); host.removeEventListener('focusout', onBlur);
     };
-  }, [length, plan, glance, sway]);
+  }, [length, plan, glance, sway, horizon]);
 
-  const start: CSSProperties = { '--stops': stops.length, '--horizon': `${HORIZON * 100}%`, '--f': `${FOCAL * 100}svh`, '--u': `${TALL * 100}svh` };
+  const start: CSSProperties = { '--stops': stops.length, '--horizon': `${horizon * 100}%`, '--f': `${FOCAL * 100}svh`, '--u': `${TALL * 100}svh` };
   return (
     <section ref={root} className={`${css.root} ${className ?? ''}`} id={id} aria-labelledby={labelledBy} style={start}>
       <div className={css.stage}>

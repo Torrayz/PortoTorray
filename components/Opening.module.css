@@ -18,7 +18,7 @@
 
 /* In the hall. Must match WALK in Hall.tsx. */
 @media (min-width: 60rem) and (min-aspect-ratio: 11/10) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
-  .root { --lift: calc(var(--u) * 0.13); height: 195svh; padding: 0; }
+  .root { --lift: calc(var(--u) * 0.13); height: 165svh; padding: 0; }
   .pane { position: absolute; left: calc(var(--x) * var(--u)); bottom: var(--lift); width: calc(var(--w) * var(--u)); height: var(--u); }
   .pane > * { height: 100%; aspect-ratio: auto; object-fit: fill; }
   .spill { position: absolute; left: calc(var(--x) * var(--u)); top: 0; width: calc(var(--w) * var(--u)); height: calc(var(--u) * 1.15); margin: 0; transform: rotateX(90deg) skewX(16deg); transform-origin: 0 0; }

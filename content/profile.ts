@@ -17,34 +17,50 @@ export const profile = {
     { role: 'Developer mandiri', place: 'Proyek pribadi', detail: 'Saya merancang dan mengerjakan aplikasi web, integrasi AI, dan eksperimen dari awal sampai bisa dipakai. Kodenya terbuka di GitHub.' },
     { role: 'Mahasiswa S1 Teknik Informatika', place: 'Universitas Pamulang', detail: 'Masih saya tempuh sekarang, sambil meneliti machine learning terapan untuk skripsi.' },
   ],
-  /** One entry per glass letter on the home page: O, A, Y and Z. `optics` says what that letter does with the light. */
+  /** One entry per glass letter on the home page: O, A, Y and Z. Everything under `does` can be seen in a project or on GitHub. */
   expertise: [
     {
+      id: 'aplikasi-web',
       title: 'Aplikasi web',
-      heading: 'Tampilan yang dipakai pelangganmu',
       summary: 'Toko online, ruang redaksi, atau dashboard dengan login untuk tiap peran. Nyaman dipakai di laptop maupun HP.',
-      optics: 'Huruf O bekerja sebagai lensa: semua cahaya bertemu di satu titik, seperti halaman yang tahu tujuannya.',
+      does: [
+        'Toko online dari katalog sampai pesanan selesai',
+        'Dashboard dan ruang redaksi dengan peran editor dan admin',
+        'Satu tampilan untuk web dan aplikasi Android',
+      ],
       tools: ['Next.js', 'React', 'TypeScript', 'Tailwind CSS'],
     },
     {
+      id: 'fitur-ai',
       title: 'Fitur AI',
-      heading: 'AI yang mengerjakan tugas yang jelas',
       summary: 'Saya menghubungkan aplikasimu ke model bahasa, mengatur alur kerja agennya, dan mengarahkan permintaan ke model yang sesuai.',
-      optics: 'Huruf A bekerja sebagai prisma: satu permintaan masuk, lalu diurai ke jalur yang tepat.',
+      does: [
+        'Sambungan ke model bahasa yang jawabannya mengalir langsung',
+        'Percakapan agen yang memuat teks, gambar, dan hasil alat',
+        'Machine learning terapan, sekarang saya teliti untuk skripsi',
+      ],
       tools: ['Python', 'FastAPI', 'LLM API', 'Random Forest'],
     },
     {
+      id: 'backend-data',
       title: 'Backend dan data',
-      heading: 'Data yang rapi dan terjaga',
       summary: 'Saya merancang database dan API-nya. Tiap pengguna hanya bisa membuka data yang menjadi haknya.',
-      optics: 'Huruf Y membagi cahaya ke dua arah: tiap orang sampai ke datanya sendiri.',
+      does: [
+        'Skema PostgreSQL dengan aturan akses untuk tiap akun',
+        'API Python dan Node.js, lengkap dengan cache dan batas permintaan',
+        'Stok yang tidak bisa minus dan pesanan yang tidak pernah kosong',
+      ],
       tools: ['PostgreSQL', 'Supabase', 'Node.js', 'Go', 'Laravel'],
     },
     {
+      id: 'server-otomatisasi',
       title: 'Server dan otomatisasi',
-      heading: 'Server yang menjalankan semuanya',
       summary: 'Saya menyiapkan server Linux, mengemas aplikasi dalam container, dan membuat pekerjaan rutin berjalan otomatis.',
-      optics: 'Huruf Z memantulkan cahaya berkali-kali: pekerjaan rutin terus jalan tanpa disentuh.',
+      does: [
+        'Aplikasi dalam container Docker, disajikan lewat Nginx',
+        'Pengujian dan rilis otomatis lewat GitHub Actions',
+        'Lingkungan Linux yang bisa dipasang ulang dengan hasil sama',
+      ],
       tools: ['Docker', 'Nginx', 'Arch Linux', 'PowerShell', 'GitHub Actions'],
     },
   ],
@@ -61,3 +77,11 @@ export const profile = {
     { name: 'Pemrograman', detail: 'Pelatihan teknis' },
   ],
 } as const;
+
+/** What a recruiter or client looks for first. Shown in the navigation, on the home page and on /about. */
+export const facts = [
+  { name: 'Peran', value: profile.role },
+  { name: 'Perusahaan', value: `${profile.companyRole}, ${profile.company}` },
+  { name: 'Pendidikan', value: profile.education },
+  { name: 'Lokasi', value: profile.location },
+] as const;
